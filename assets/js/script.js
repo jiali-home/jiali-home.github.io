@@ -248,6 +248,7 @@ function publicationAuthorsHTML(authors) {
 
 function publicationLinkLabel(url) {
   if (!url || url === '#') return 'Link';
+  if (/openreview\.net/i.test(url)) return 'OpenReview';
   if (/arxiv\.org/i.test(url)) return 'arXiv';
   if (/\.pdf($|\?)/i.test(url)) return 'PDF';
   return 'Link';

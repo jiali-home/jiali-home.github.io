@@ -1,4 +1,9 @@
 {
+  "genav-1-5m-scaling-in-the-wild-audio-visual-data-for-generation": {
+    "title": "GenAV-1.5M: Scaling In-the-Wild Audio-Visual Data for Generation",
+    "source": "arxiv",
+    "bibtex": "@misc{kushwaha2026genav15mscalinginthewildaudiovisual,\n      title={GenAV-1.5M: Scaling In-the-Wild Audio-Visual Data for Generation}, \n      author={Saksham Singh Kushwaha and Preet Mukeshkumar Sojitra and Ahnaf Adib and Weiguo Pian and Harsh Singh and Zijun Cui and Jia Li and Sarthak Kumar Maharana and Lujing Xie and Shijian Deng and Kai Wang and Latifur Khan and Wei Xiong and Yapeng Tian},\n      year={2026},\n      eprint={2611.36699},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2611.36699}, \n}"
+  },
   "how-much-future-helps-a-controlled-study-of-future-privileged-supervision-for-ca": {
     "title": "How Much Future Helps? A Controlled Study of Future-Privileged Supervision for Causal Egocentric Gaze Estimation",
     "source": "generated",

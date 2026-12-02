@@ -1,5 +1,58 @@
 [
   {
+    "title": "GenAV-1.5M: Scaling In-the-Wild Audio-Visual Data for Generation",
+    "tag": "Preprint",
+    "authors": [
+      "Saksham Singh Kushwaha",
+      "Preet Mukeshkumar Sojitra",
+      "Ahnaf Adib",
+      "Weiguo Pian",
+      "Harsh Singh",
+      "Zijun Cui",
+      "Jia Li",
+      "Sarthak Kumar Maharana",
+      "Lujing Xie",
+      "Shijian Deng",
+      "Kai Wang",
+      "Latifur Khan",
+      "Wei Xiong",
+      "Yapeng Tian"
+    ],
+    "image": "./assets/images/genav_1_5m.png",
+    "catalogThumb": "./assets/images/pub-thumbs/genav-1-5m-scaling-in-the-wild-audio-visual-data-for-generation.jpg",
+    "description": "GenAV-1.5M is a large-scale in-the-wild dataset of 1.54 million audio-visual clips across 182 sound-source categories with joint captions, curated via zero-shot filtering, selective audio suppression, and correspondence verification for audio-visual generation.",
+    "link": "https://arxiv.org/abs/2611.36699",
+    "links": [
+      {
+        "label": "Project",
+        "url": "https://sakshamsingh1.github.io/genav_webpage/"
+      }
+    ],
+    "date": "2026-11",
+    "theme": "reasoning"
+  },
+  {
+    "title": "ARGaze: Autoregressive Transformers for Online Egocentric Gaze Estimation",
+    "tag": "TMLR 2026",
+    "authors": [
+      "Jia Li",
+      "Wenjie Zhao",
+      "Shijian Deng",
+      "Bolin Lai",
+      "Yuheng Wu",
+      "Ruijia Chen",
+      "Jon E. Froehlich",
+      "Yuhang Zhao",
+      "Yapeng Tian"
+    ],
+    "image": "./assets/images/ARGaze.png",
+    "description": "ARGaze reformulates online egocentric gaze estimation as causal autoregressive sequence prediction with a bounded gaze history window, enabling constant-memory streaming and faster inference with improved robustness.",
+    "link": "https://openreview.net/forum?id=IEoQd2RT1m",
+    "date": "2026-10",
+    "theme": "perception",
+    "catalogThumb": "./assets/images/pub-thumbs/argaze-autoregressive-transformers-for-online-egocentric-gaze-estimation.jpg"
+  },
+  {
     "title": "Talking to Me or Someone Else? Rethinking Talk-to-Me Detection in Egocentric Videos",
     "tag": "ACM MM 2026",
     "authors": [
@@ -94,27 +147,6 @@
     "date": "2026-04",
     "theme": "reasoning",
     "catalogThumb": "./assets/images/pub-thumbs/mvx-bench-a-multi-video-cross-dimension-benchmark-for-multi-video-understanding.jpg"
-  },
-  {
-    "title": "ARGaze: Autoregressive Transformers for Online Egocentric Gaze Estimation",
-    "tag": "Under review at TMLR",
-    "authors": [
-      "Jia Li",
-      "Wenjie Zhao",
-      "Shijian Deng",
-      "Bolin Lai",
-      "Yuheng Wu",
-      "Ruijia Chen",
-      "Jon E. Froehlich",
-      "Yuhang Zhao",
-      "Yapeng Tian"
-    ],
-    "image": "./assets/images/ARGaze.png",
-    "description": "ARGaze reformulates online egocentric gaze estimation as causal autoregressive sequence prediction with a bounded gaze history window, enabling constant-memory streaming and faster inference with improved robustness.",
-    "link": "https://arxiv.org/abs/2602.05132",
-    "date": "2026-02",
-    "theme": "perception",
-    "catalogThumb": "./assets/images/pub-thumbs/argaze-autoregressive-transformers-for-online-egocentric-gaze-estimation.jpg"
   },
   {
     "title": "Toward Gaze Target Detection of Young Autistic Children",

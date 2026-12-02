@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12",
+    "icon": "ribbon-outline",
+    "text": "Our paper \"ARGaze: Autoregressive Transformers for Online Egocentric Gaze Estimation\" is accepted to **TMLR**! 🎉",
+    "links": [
+      {
+        "href": "https://openreview.net/forum?id=IEoQd2RT1m",
+        "label": "OpenReview"
+      }
+    ]
+  },
+  {
+    "date": "2026-11",
+    "icon": "school-outline",
+    "text": "I was accepted to the **AAAI-27 Doctoral Consortium** with \"Online Egocentric Understanding for Reliable AI Assistance\"! 🎉",
+    "links": []
+  },
+  {
     "date": "2026-10",
     "icon": "briefcase-outline",
     "text": "I am on the **2026–27 faculty job market**! Feel free to reach out.",
