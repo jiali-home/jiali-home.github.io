@@ -231,7 +231,7 @@ article {
 
 /* News ticker (vertical auto-scroll) */
 #news-list .news-ticker {
-  max-height: 160px; /* visible area */
+  max-height: 320px; /* visible area */
   overflow-y: auto;
   position: relative;
 }
@@ -571,6 +571,10 @@ main {
   display: inline;
   white-space: normal;
   word-break: normal;
+}
+
+.about-text .job-market-note {
+  color: #b42318;
 }
 
 .about-text .cv-links {
