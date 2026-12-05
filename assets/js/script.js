@@ -143,22 +143,27 @@ const pages = document.querySelectorAll("[data-page]");
 // add event to all nav link
 for (let i = 0; i < navigationLinks.length; i++) {
   navigationLinks[i].addEventListener("click", function () {
-    const label = this.innerHTML.trim().toLowerCase();
+    let label = this.innerHTML.trim().toLowerCase();
 
-    // If user clicks "Resume", open the PDF in a new tab
-    if (label === "resume") {
-      window.open("./assets/Resume_JiaLi_Dec2026.pdf", "_blank", "noopener");
-      return;
-    }
+    // "Publications" is a section of the About page, not a separate page:
+    // show About, then scroll to the publications list.
+    const jumpToPublications = label === "publications";
+    if (jumpToPublications) label = "about";
 
     // Switch visible page based on label
     for (let j = 0; j < pages.length; j++) {
       if (label === pages[j].dataset.page) {
         pages[j].classList.add("active");
-        window.scrollTo(0, 0);
       } else {
         pages[j].classList.remove("active");
       }
+    }
+
+    if (jumpToPublications) {
+      const target = document.getElementById("publications");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo(0, 0);
     }
 
     // Update nav link active state (independent of pages list length)
@@ -359,6 +364,37 @@ function getCatalogThumb(p) {
   return '';
 }
 
+function isFirstAuthor(p) {
+  const authors = Array.isArray(p.authors) ? p.authors : [];
+  if (!authors.length) return false;
+  if (/^jia li\b/i.test((authors[0] || '').trim())) return true;
+  return authors.some(name => /^jia li\s*[*†‡]/i.test((name || '').trim()));
+}
+
+const RESEARCH_TRACKS = [
+  {
+    id: 'perception',
+    kicker: 'A',
+    label: 'Track A',
+    title: 'Perceiving What Matters',
+    summary: 'Causal egocentric perception that grounds first-person video in user attention: where the user is looking and which objects deserve to be surfaced.'
+  },
+  {
+    id: 'reasoning',
+    kicker: 'B',
+    label: 'Track B',
+    title: 'Interpreting in Context',
+    summary: 'Models and benchmarks that interpret people, objects, and tasks in their social, physical, and procedural context.'
+  },
+  {
+    id: 'applications',
+    kicker: 'C',
+    label: 'Track C',
+    title: 'Knowing Which Evidence to Trust',
+    summary: 'Evaluation and training methods that expose and reduce failures when inputs are uninformative or conditions depart from training.'
+  }
+];
+
 function publicationCatalogEntryHTML(p) {
   const title = escapeHTML(p.title || '');
   const link = p.link && p.link !== '#' ? p.link : '';
@@ -417,6 +453,9 @@ function publicationCatalogEntryHTML(p) {
       </div>`;
 
   const metaBits = [];
+  if (isFirstAuthor(p)) {
+    metaBits.push('<span class="pub-role-badge">First Author</span>');
+  }
   if (venueHTML) metaBits.push(`<span class="pub-entry-venue">${venueHTML}</span>`);
   if (award) {
     metaBits.push(`<span class="pub-entry-award"><ion-icon name="trophy-outline" aria-hidden="true"></ion-icon>${escapeHTML(award)}</span>`);
@@ -456,7 +495,7 @@ function initPubYearNav(host) {
     link.addEventListener('click', event => {
       event.preventDefault();
       const year = link.dataset.pubYearLink;
-      const section = main.querySelector(`#pub-year-${year}`);
+      const section = main.querySelector(`[data-pub-year-section="${year}"]`);
       if (!section) return;
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
       setActiveYear(year);
@@ -573,45 +612,127 @@ function initPubCiteModal(host, publications) {
   host.dataset.pubCiteBound = 'true';
 }
 
-function renderPublicationsCatalog(items) {
-  const host = document.getElementById('pub-catalog');
+function renderPublicationsCatalogIntoHost(host, items) {
   if (!host || !Array.isArray(items)) return;
 
   const sortedItems = [...items].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const byYear = new Map();
+  const totalCount = sortedItems.length;
+  const firstAuthorCount = sortedItems.filter(isFirstAuthor).length;
+  const collabCount = totalCount - firstAuthorCount;
 
-  sortedItems.forEach(item => {
-    const year = (item.date || '').slice(0, 4) || 'Other';
-    if (!byYear.has(year)) byYear.set(year, []);
-    byYear.get(year).push(item);
-  });
+  const state = {
+    role: 'all',     // 'all' | 'first' | 'collab'
+    groupBy: 'year'  // 'year' | 'track'
+  };
 
-  const years = [...byYear.keys()].sort((a, b) => b.localeCompare(a));
+  function getFilteredItems() {
+    if (state.role === 'first') return sortedItems.filter(isFirstAuthor);
+    if (state.role === 'collab') return sortedItems.filter(p => !isFirstAuthor(p));
+    return sortedItems;
+  }
 
-  const navHTML = `
-    <nav class="pub-year-nav" data-pub-year-nav aria-label="Publication years">
-      <ul class="pub-year-nav-list">
-        ${years.map(year => `<li><a class="pub-year-nav-link" href="#pub-year-${year}" data-pub-year-link="${year}">${year}</a></li>`).join('')}
-      </ul>
-    </nav>`;
+  function renderBody() {
+    const filtered = getFilteredItems();
 
-  const mainHTML = `
-    <div class="pub-catalog-main" data-pub-catalog-main>
-      ${years.map(year => `
-        <section class="pub-year-group" id="pub-year-${year}" data-pub-year-section="${year}">
-          <h2 class="pub-year-heading">${year}</h2>
-          <div class="pub-year-list">
-            ${byYear.get(year).map(publicationCatalogEntryHTML).join('\n')}
-          </div>
-        </section>
-      `).join('\n')}
-    </div>`;
+    const controlsHTML = `
+      <div class="pub-controls" role="region" aria-label="Publication filters and view mode">
+        <div class="pub-control-group" role="group" aria-label="Filter by authorship">
+          <button type="button" class="pub-pill${state.role === 'all' ? ' active' : ''}" data-pub-role="all">All (${totalCount})</button>
+          <button type="button" class="pub-pill${state.role === 'first' ? ' active' : ''}" data-pub-role="first">First Author (${firstAuthorCount})</button>
+          <button type="button" class="pub-pill${state.role === 'collab' ? ' active' : ''}" data-pub-role="collab">Collaborative (${collabCount})</button>
+        </div>
+        <div class="pub-control-group pub-view-switch" role="group" aria-label="Group publications by">
+          <button type="button" class="pub-pill${state.groupBy === 'year' ? ' active' : ''}" data-pub-group="year">By Year</button>
+          <button type="button" class="pub-pill${state.groupBy === 'track' ? ' active' : ''}" data-pub-group="track">By Research Track</button>
+        </div>
+      </div>`;
 
-  host.innerHTML = navHTML + mainHTML;
-  initPubYearNav(host);
+    let contentHTML = '';
+
+    if (state.groupBy === 'year') {
+      const byYear = new Map();
+      filtered.forEach(item => {
+        const year = (item.date || '').slice(0, 4) || 'Other';
+        if (!byYear.has(year)) byYear.set(year, []);
+        byYear.get(year).push(item);
+      });
+      const years = [...byYear.keys()].sort((a, b) => b.localeCompare(a));
+
+      const navHTML = `
+        <nav class="pub-year-nav" data-pub-year-nav aria-label="Publication years">
+          <ul class="pub-year-nav-list">
+            ${years.map(year => `<li><a class="pub-year-nav-link" href="#pub-year-${year}" data-pub-year-link="${year}">${year}</a></li>`).join('')}
+          </ul>
+        </nav>`;
+
+      const mainHTML = `
+        <div class="pub-catalog-main" data-pub-catalog-main>
+          ${years.map(year => `
+            <section class="pub-year-group" data-pub-year-section="${year}">
+              <h2 class="pub-year-heading">${year}</h2>
+              <div class="pub-year-list">
+                ${byYear.get(year).map(publicationCatalogEntryHTML).join('\n')}
+              </div>
+            </section>
+          `).join('\n')}
+        </div>`;
+
+      contentHTML = `<div class="pub-catalog-layout">${navHTML}${mainHTML}</div>`;
+    } else {
+      const tracksHTML = RESEARCH_TRACKS.map(track => {
+        const trackItems = filtered.filter(entry => (entry.theme || 'perception') === track.id);
+        if (!trackItems.length) return '';
+        return `
+          <section class="research-track pub-track-group" data-theme="${track.id}">
+            <div class="research-theme-card research-track-header">
+              <span class="research-theme-kicker">${track.kicker}</span>
+              <span class="research-theme-label">${track.label}</span>
+              <h3 class="research-theme-title">${track.title}</h3>
+              <p class="research-theme-summary">${track.summary}</p>
+            </div>
+            <div class="pub-year-list">
+              ${trackItems.map(publicationCatalogEntryHTML).join('\n')}
+            </div>
+          </section>`;
+      }).join('\n');
+
+      contentHTML = `
+        <p class="research-narrative pub-track-narrative">
+          Building multimodal AI that understands ongoing human activity and knows when its help would be useful.
+        </p>
+        <div class="research-tracks">${tracksHTML}</div>`;
+    }
+
+    host.innerHTML = controlsHTML + contentHTML;
+    initPubYearNav(host);
+    initPubThumbFallbacks(host);
+  }
+
+  if (host.dataset.pubControlsBound !== 'true') {
+    host.addEventListener('click', event => {
+      const roleBtn = event.target.closest('[data-pub-role]');
+      if (roleBtn) {
+        state.role = roleBtn.dataset.pubRole;
+        renderBody();
+        return;
+      }
+      const groupBtn = event.target.closest('[data-pub-group]');
+      if (groupBtn) {
+        state.groupBy = groupBtn.dataset.pubGroup;
+        renderBody();
+      }
+    });
+    host.dataset.pubControlsBound = 'true';
+  }
+
+  renderBody();
   initPubResourceLinks(host);
-  initPubThumbFallbacks(host);
   initPubCiteModal(host, items);
+}
+
+function renderPublicationsCatalog(items) {
+  const hosts = document.querySelectorAll('[data-pub-catalog-host]');
+  hosts.forEach(host => renderPublicationsCatalogIntoHost(host, items));
 }
 
 function publicationCardHTML(p) {
