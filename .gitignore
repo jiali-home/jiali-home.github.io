@@ -11,3 +11,5 @@ _site/
 *.out
 *.synctex.gz
 *.toc
+*.tex
+assets/cv/
