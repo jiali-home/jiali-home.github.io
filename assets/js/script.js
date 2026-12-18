@@ -50,8 +50,10 @@ for (let i = 0; i < testimonialsItem.length; i++) {
 }
 
 // add click event to modal close button
-modalCloseBtn.addEventListener("click", testimonialsModalFunc);
-overlay.addEventListener("click", testimonialsModalFunc);
+if (modalCloseBtn && modalContainer && overlay) {
+  modalCloseBtn.addEventListener("click", testimonialsModalFunc);
+  overlay.addEventListener("click", testimonialsModalFunc);
+}
 
 
 
@@ -61,7 +63,9 @@ const selectItems = document.querySelectorAll("[data-select-item]");
 const selectValue = document.querySelector("[data-selecct-value]");
 const filterBtn = document.querySelectorAll("[data-filter-btn]");
 
-select.addEventListener("click", function () { elementToggleFunc(this); });
+if (select) {
+  select.addEventListener("click", function () { elementToggleFunc(this); });
+}
 
 // add event in all select items
 for (let i = 0; i < selectItems.length; i++) {
@@ -139,42 +143,75 @@ for (let i = 0; i < formInputs.length; i++) {
 // page navigation variables
 const navigationLinks = document.querySelectorAll("[data-nav-link]");
 const pages = document.querySelectorAll("[data-page]");
+const validPages = new Set([...pages].map(p => p.dataset.page));
 
-// add event to all nav link
-for (let i = 0; i < navigationLinks.length; i++) {
-  navigationLinks[i].addEventListener("click", function () {
-    let label = this.innerHTML.trim().toLowerCase();
+function activatePage(targetPage, options = {}) {
+  const { updateHash = true, scrollToTop = true } = options;
+  const pageName = validPages.has(targetPage) ? targetPage : "about";
 
-    // "Publications" is a section of the About page, not a separate page:
-    // show About, then scroll to the publications list.
-    const jumpToPublications = label === "publications";
-    if (jumpToPublications) label = "about";
+  pages.forEach(page => {
+    page.classList.toggle("active", page.dataset.page === pageName);
+  });
 
-    // Switch visible page based on label
-    for (let j = 0; j < pages.length; j++) {
-      if (label === pages[j].dataset.page) {
-        pages[j].classList.add("active");
-      } else {
-        pages[j].classList.remove("active");
-      }
-    }
-
-    if (jumpToPublications) {
-      const target = document.getElementById("publications");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  navigationLinks.forEach(link => {
+    const linkPage = (link.dataset.navLink || link.textContent || "").trim().toLowerCase();
+    const isActive = linkPage === pageName;
+    link.classList.toggle("active", isActive);
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
     } else {
-      window.scrollTo(0, 0);
-    }
-
-    // Update nav link active state (independent of pages list length)
-    for (let k = 0; k < navigationLinks.length; k++) {
-      if (navigationLinks[k] === this) {
-        navigationLinks[k].classList.add("active");
-      } else {
-        navigationLinks[k].classList.remove("active");
-      }
+      link.removeAttribute("aria-current");
     }
   });
+
+  if (updateHash) {
+    const newHash = pageName === "about" ? "" : `#${pageName}`;
+    if (window.location.hash !== newHash) {
+      if (newHash) {
+        history.pushState(null, "", newHash);
+      } else {
+        history.pushState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+  }
+
+  if (scrollToTop) {
+    window.scrollTo(0, 0);
+  }
+}
+
+function getPageFromHash() {
+  const raw = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+  if (validPages.has(raw)) return raw;
+  return "about";
+}
+
+// add event to all nav links
+navigationLinks.forEach(link => {
+  link.addEventListener("click", function () {
+    const targetPage = (this.dataset.navLink || this.textContent || "").trim().toLowerCase();
+    activatePage(targetPage, { updateHash: true, scrollToTop: true });
+  });
+});
+
+// support in-page tab switch buttons (e.g. "View all publications ->")
+document.addEventListener("click", function (event) {
+  const trigger = event.target.closest("[data-switch-page]");
+  if (!trigger) return;
+  event.preventDefault();
+  const targetPage = (trigger.dataset.switchPage || "").trim().toLowerCase();
+  activatePage(targetPage, { updateHash: true, scrollToTop: true });
+});
+
+// sync with browser back/forward and initial hash
+window.addEventListener("hashchange", function () {
+  activatePage(getPageFromHash(), { updateHash: false, scrollToTop: true });
+});
+
+if (window.location.hash) {
+  activatePage(getPageFromHash(), { updateHash: false, scrollToTop: false });
+} else {
+  activatePage("about", { updateHash: false, scrollToTop: false });
 }
 
 
@@ -564,9 +601,11 @@ function closePubCiteModal() {
   modal.setAttribute('aria-hidden', 'true');
 }
 
+let pubCiteModalGlobalBound = false;
+
 function initPubCiteModal(host, publications) {
   const modal = document.getElementById('pub-cite-modal');
-  if (!modal || host.dataset.pubCiteBound === 'true') return;
+  if (!modal || !host || host.dataset.pubCiteBound === 'true') return;
 
   const publicationBySlug = new Map(
     (publications || []).map(item => [publicationSlug(item.title), item])
@@ -580,33 +619,37 @@ function initPubCiteModal(host, publications) {
     openPubCiteModal(slug, publicationBySlug.get(slug));
   });
 
-  modal.querySelectorAll('[data-pub-cite-close]').forEach(node => {
-    node.addEventListener('click', closePubCiteModal);
-  });
+  if (!pubCiteModalGlobalBound) {
+    modal.querySelectorAll('[data-pub-cite-close]').forEach(node => {
+      node.addEventListener('click', closePubCiteModal);
+    });
 
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && modal.classList.contains('active')) {
-      closePubCiteModal();
-    }
-  });
-
-  const copyButton = document.getElementById('pub-cite-copy');
-  const content = document.getElementById('pub-cite-content');
-  if (copyButton && content) {
-    copyButton.addEventListener('click', async () => {
-      const text = content.textContent || '';
-      try {
-        await navigator.clipboard.writeText(text);
-        const label = copyButton.querySelector('span');
-        if (label) {
-          const original = label.textContent;
-          label.textContent = 'Copied!';
-          setTimeout(() => { label.textContent = original; }, 1500);
-        }
-      } catch (error) {
-        window.prompt('Copy BibTeX:', text);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && modal.classList.contains('active')) {
+        closePubCiteModal();
       }
     });
+
+    const copyButton = document.getElementById('pub-cite-copy');
+    const content = document.getElementById('pub-cite-content');
+    if (copyButton && content) {
+      copyButton.addEventListener('click', async () => {
+        const text = content.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          const label = copyButton.querySelector('span');
+          if (label) {
+            const original = label.textContent;
+            label.textContent = 'Copied!';
+            setTimeout(() => { label.textContent = original; }, 1500);
+          }
+        } catch (error) {
+          window.prompt('Copy BibTeX:', text);
+        }
+      });
+    }
+
+    pubCiteModalGlobalBound = true;
   }
 
   host.dataset.pubCiteBound = 'true';
@@ -730,6 +773,88 @@ function renderPublicationsCatalogIntoHost(host, items) {
   initPubCiteModal(host, items);
 }
 
+const SELECTED_PUBLICATION_TITLES = [
+  'ARGaze: Autoregressive Transformers for Online Egocentric Gaze Estimation',
+  'How Much Future Helps? A Controlled Study of Future-Privileged Supervision for Causal Egocentric Gaze Estimation',
+  'Do Audio-Visual Segmentation Models Truly Segment Sounding Objects?',
+  'Talking to Me or Someone Else? Rethinking Talk-to-Me Detection in Egocentric Videos',
+  'What to Distinguish and How? Opportunities and Challenges of Augmenting Multiple, Cluttered Objects in Complex Scenes for People with Low Vision',
+  'Toward Gaze Target Detection of Young Autistic Children'
+];
+
+function renderSelectedPublications(items) {
+  const hosts = document.querySelectorAll('[data-selected-pubs-host]');
+  if (!hosts.length || !Array.isArray(items)) return;
+
+  const byTitle = new Map(items.map(item => [item.title, item]));
+  const selected = SELECTED_PUBLICATION_TITLES
+    .map(title => byTitle.get(title))
+    .filter(Boolean);
+
+  const list = selected.length
+    ? selected
+    : [...items].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+
+  hosts.forEach(host => {
+    host.innerHTML = `<div class="pub-year-list">${list.map(publicationCatalogEntryHTML).join('\n')}</div>`;
+    initPubThumbFallbacks(host);
+    initPubResourceLinks(host);
+    initPubCiteModal(host, items);
+  });
+}
+
+function renderResearchOverview(items) {
+  const mapHost = document.querySelector('[data-research-map-host]');
+  if (!Array.isArray(items)) return;
+
+  // Populate paper count pills on the 3 overview cards
+  const counts = { perception: 0, reasoning: 0, applications: 0 };
+  items.forEach(item => {
+    const key = item.theme || 'perception';
+    if (key in counts) counts[key] += 1;
+  });
+  Object.entries(counts).forEach(([theme, count]) => {
+    const badge = document.querySelector(`[data-pillar-count="${theme}"]`);
+    if (badge) {
+      badge.textContent = `${count} ${count === 1 ? 'paper' : 'papers'}`;
+    }
+  });
+
+  const pillarCards = [...document.querySelectorAll('[data-pillar-theme]')];
+  const syncPillarCards = focusedTheme => {
+    pillarCards.forEach(card => {
+      const isFocused = focusedTheme && card.dataset.pillarTheme === focusedTheme;
+      const isDimmed = focusedTheme && card.dataset.pillarTheme !== focusedTheme;
+      card.classList.toggle('is-active', Boolean(isFocused));
+      card.classList.toggle('is-dim', Boolean(isDimmed));
+      card.setAttribute('aria-pressed', isFocused ? 'true' : 'false');
+    });
+  };
+
+  if (mapHost && typeof window.renderResearchMap === 'function') {
+    const controller = window.renderResearchMap(mapHost, items, RESEARCH_TRACKS, {
+      formatAuthors: publicationAuthorsHTML,
+      parseVenue: parseVenueAndAward,
+      getSlug: publicationSlug,
+      onThemeFocus: syncPillarCards,
+      onOpenCite: (slug, pub) => openPubCiteModal(slug, pub)
+    });
+
+    pillarCards.forEach(card => {
+      const trigger = () => {
+        if (controller) controller.focusTheme(card.dataset.pillarTheme);
+      };
+      card.addEventListener('click', trigger);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          trigger();
+        }
+      });
+    });
+  }
+}
+
 function renderPublicationsCatalog(items) {
   const hosts = document.querySelectorAll('[data-pub-catalog-host]');
   hosts.forEach(host => renderPublicationsCatalogIntoHost(host, items));
@@ -849,6 +974,8 @@ function renderProjects(items) {
   if (pubBibtex) publicationBibtexMap = pubBibtex;
   if (pubs) {
     renderPublications(pubs);
+    renderSelectedPublications(pubs);
+    renderResearchOverview(pubs);
     renderPublicationsCatalog(pubs);
   }
 

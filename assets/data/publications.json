@@ -29,7 +29,8 @@
       }
     ],
     "date": "2026-11",
-    "theme": "reasoning"
+    "theme": "reasoning",
+    "modalities": ["audio", "visual", "text"]
   },
   {
     "title": "ARGaze: Autoregressive Transformers for Online Egocentric Gaze Estimation",
@@ -50,6 +51,7 @@
     "link": "https://openreview.net/forum?id=IEoQd2RT1m",
     "date": "2026-10",
     "theme": "perception",
+    "modalities": ["visual", "gaze"],
     "catalogThumb": "./assets/images/pub-thumbs/argaze-autoregressive-transformers-for-online-egocentric-gaze-estimation.jpg"
   },
   {
@@ -67,7 +69,8 @@
     "description": "We revisit talk-to-me detection in egocentric video, distinguishing speech directed at the camera wearer from talking to others, self-talk, and background speech in an online, frame-level setting.",
     "link": "https://arxiv.org/abs/2609.14118",
     "date": "2026-09",
-    "theme": "reasoning"
+    "theme": "reasoning",
+    "modalities": ["audio", "visual"]
   },
   {
     "title": "What to Distinguish and How? Opportunities and Challenges of Augmenting Multiple, Cluttered Objects in Complex Scenes for People with Low Vision",
@@ -90,7 +93,8 @@
     "description": "SceneGlance, a wearable AR system that segments important objects and distinguishes them by importance for people with low vision, studied in kitchen and outdoor settings.",
     "link": "https://doi.org/10.1145/3797867.3828974",
     "date": "2026-06",
-    "theme": "perception"
+    "theme": "perception",
+    "modalities": ["visual"]
   },
   {
     "title": "How Much Future Helps? A Controlled Study of Future-Privileged Supervision for Causal Egocentric Gaze Estimation",
@@ -110,6 +114,7 @@
     "link": "./assets/papers/how-much-future-helps.pdf",
     "date": "2026-05",
     "theme": "perception",
+    "modalities": ["visual", "gaze"],
     "catalogThumb": "./assets/images/pub-thumbs/how-much-future-helps-a-controlled-study-of-future-privileged-supervision-for-ca.jpg"
   },
   {
@@ -127,7 +132,8 @@
     "description": "A benchmark for out-of-distribution detection in survival prediction.",
     "link": "https://arxiv.org/abs/2605.00350",
     "date": "2026-05",
-    "theme": "applications"
+    "theme": "applications",
+    "modalities": []
   },
   {
     "title": "A Skill-augmented Agentic Framework and Benchmark for Multi-Video Understanding",
@@ -146,6 +152,7 @@
     "link": "https://arxiv.org/abs/2603.14733",
     "date": "2026-04",
     "theme": "reasoning",
+    "modalities": ["visual", "text"],
     "catalogThumb": "./assets/images/pub-thumbs/mvx-bench-a-multi-video-cross-dimension-benchmark-for-multi-video-understanding.jpg"
   },
   {
@@ -177,6 +184,7 @@
     ],
     "date": "2025-11",
     "theme": "reasoning",
+    "modalities": ["visual", "gaze", "text"],
     "catalogThumb": "./assets/images/pub-thumbs/toward-gaze-target-detection-in-young-autistic-children.jpg"
   },
   {
@@ -208,6 +216,7 @@
     ],
     "date": "2025-11",
     "theme": "applications",
+    "modalities": ["audio", "visual"],
     "catalogThumb": "./assets/images/pub-thumbs/do-audio-visual-segmentation-models-truly-segment-sounding-objects.jpg"
   },
   {
@@ -223,7 +232,8 @@
     "description": "A survey of out-of-distribution segmentation methods, benchmarks, and open challenges.",
     "link": "https://arxiv.org/abs/2508.10309",
     "date": "2025-08",
-    "theme": "applications"
+    "theme": "applications",
+    "modalities": ["visual"]
   },
   {
     "title": "Segment Every Out-of-Distribution Object",
@@ -247,6 +257,7 @@
     ],
     "date": "2024-02",
     "theme": "applications",
+    "modalities": ["visual"],
     "catalogThumb": "./assets/images/pub-thumbs/segment-any-out-of-distribution-object.jpg"
   },
   {
@@ -261,6 +272,7 @@
     "link": "https://arxiv.org/abs/2508.03724",
     "date": "2025-07",
     "theme": "applications",
+    "modalities": ["audio", "visual"],
     "catalogThumb": "./assets/images/pub-thumbs/from-waveforms-to-pixels-a-survey-on-audio-visual-segmentation.jpg"
   },
   {
@@ -289,6 +301,7 @@
     ],
     "date": "2026-03",
     "theme": "applications",
+    "modalities": ["visual"],
     "catalogThumb": "./assets/images/pub-thumbs/mitigating-the-id-ood-tradeoff-in-open-set-test-time-adaptation.jpg"
   },
   {
@@ -312,6 +325,7 @@
     ],
     "date": "2024-08",
     "theme": "applications",
+    "modalities": ["text"],
     "catalogThumb": "./assets/images/pub-thumbs/measuring-aleatoric-and-epistemic-uncertainty-in-llms-empirical-evaluation-on-id.jpg"
   },
   {
@@ -329,6 +343,7 @@
     "link": "https://sightsound.org/papers/2024/Huang_AV-Mamba_Cross-Modality_Selective_State_Space_Models_for_Audio-Visual_Question_Answering.pdf",
     "date": "2024-05",
     "theme": "applications",
+    "modalities": ["audio", "visual", "text"],
     "catalogThumb": "./assets/images/pub-thumbs/av-mamba-cross-modality-selective-state-space-models-for-audio-visual-question-a.jpg"
   }
 ]
