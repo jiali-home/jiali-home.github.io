@@ -117,6 +117,12 @@
     "catalogThumb": "./assets/images/pub-thumbs/talking-to-me-or-someone-else-rethinking-talk-to-me-detection-in-egocentric-videos.jpg",
     "description": "We revisit talk-to-me detection in egocentric video, distinguishing speech directed at the camera wearer from talking to others, self-talk, and background speech in an online, frame-level setting.",
     "link": "https://arxiv.org/abs/2609.14118",
+    "links": [
+      {
+        "label": "Project",
+        "url": "https://feiyu-du.github.io/Online-TTM/"
+      }
+    ],
     "date": "2026-09",
     "theme": "reasoning",
     "modalities": ["audio", "visual"]
