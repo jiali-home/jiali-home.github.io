@@ -527,12 +527,14 @@ main {
   bottom: 0;
   left: 0;
   width: 100%;
-  background: hsla(266, 62%, 95%, 0.75);
+  background: hsla(266, 62%, 95%, 0.85);
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--jet);
   border-radius: 12px 12px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   box-shadow: var(--shadow-2);
-  z-index: 5;
+  z-index: 25;
 }
 
 .navbar-list {
@@ -547,6 +549,7 @@ main {
   color: var(--light-gray);
   font-size: var(--fs-8);
   padding: 20px 7px;
+  touch-action: manipulation;
   transition: color var(--transition-1);
 }
 
