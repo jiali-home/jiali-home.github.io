@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVSBench-Robust · Do Audio-Visual Segmentation Models Truly Segment Sounding Objects?</title>
+<meta name="description" content="Switch the soundtrack on an ambulance video and compare segmentation masks. Explore the AVSBench-Robust benchmark, training method and AAAI 2026 results.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body id="top">
+<header><nav aria-label="Project">
+<a href="#top" class="brand"><svg viewBox="0 0 38 32"><path d="M2 12V4h8m18 0h8v8M2 20v8h8m18 0h8v-8M9 14v4m5-9v14m5-18v22m5-16v10m5-7v4"/></svg>AVSBench-Robust</a>
+<a href="#demo">Demo</a><a href="#method">Method</a><a href="#results">Results</a><a class="pill" href="#citation">Cite</a>
+</nav></header>
+<main>
+<div class="intro">
+<div class="row">March 2026 · AAAI 2026</div>
+<h1>Do Audio-Visual Segmentation Models Truly Segment Sounding Objects?</h1>
+<p class="deck">You’re waiting to cross a busy street when you hear a siren. Where is it coming from? If your glasses could show you which vehicle to watch, you’d know where to look.</p>
+<div class="authors"><span>Jia Li<sup>1</sup></span> <span>Wenjie Zhao<sup>1</sup></span> <span>Ziru Huang<sup>2</sup></span> <span>Yunhui Guo<sup>1</sup></span> <span>Yapeng Tian<sup>1</sup></span></div>
+<details><summary>Author affiliations</summary><div class="affils"><span>¹ The University of Texas at Dallas</span><span>² Tsinghua University</span></div></details>
+<div class="resources">
+<a href="https://doi.org/10.1609/aaai.v40i8.37542">AAAI Paper</a>
+<a href="https://arxiv.org/pdf/2502.00358">PDF</a>
+<a href="https://github.com/jiali-home/AVSBench-Robust">Code &amp; Data</a>
+<a href="#demo">Video Demos</a>
+<a href="#citation">BibTeX</a>
+</div>
+</div>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+<a href="#task" aria-current="location">Finding a sound source</a>
+<a href="#ambulance">The silent ambulance</a>
+<a href="#examples">How often does this happen?</a>
+<a href="#negative">Training with negative pairs</a>
+<a href="#method">Matching sound to image</a>
+<a href="#results">Results</a>
+<a href="#demo">Video comparisons</a>
+<a href="#citation">Citation</a>
+</nav>
+<article>
+<section id="task">
+<figure><img src="assets/street.jpg" width="1672" height="941" alt="On a busy winter street, a yellow outline marks the ambulance among several approaching vehicles.">
+<figcaption>Imagine seeing the source of the siren highlighted in your glasses. The yellow outline illustrates what we’d like the system to show.</figcaption></figure>
+<h2>How well can models do this today?</h2>
+<p>Given a video and its soundtrack, an audio-visual segmentation model marks the pixels that belong to whatever is making the sound. We call that prediction a mask.</p>
+<p>On the single-source test set of AVSBench, models already trace those objects quite accurately. AVSegFormer scores <strong>82.1</strong> and VCT scores <strong>86.2</strong> on mean intersection over union (mIoU), a measure of how closely the predicted mask overlaps the human annotation. A perfect match scores 100 (Table 1).</p>
+</section>
+<section id="ambulance">
+<h2>What if we turn off the siren?</h2>
+<p>We took a clip of an ambulance driving down a snowy street and changed only the soundtrack. Look at the red mask as you move from the siren to silence.</p>
+<figure>
+<div class="failure"><div>Siren<img src="assets/siren.jpg" alt="The previous model highlights the ambulance with siren."></div>
+<div>Silence<img src="assets/silence.jpg" alt="The previous model highlights the ambulance with silence."></div>
+<div>White noise<img src="assets/noise.jpg" alt="The previous model highlights the ambulance with white noise."></div>
+<div>Off-screen music<img src="assets/music.jpg" alt="The previous model highlights the ambulance with off-screen music."></div>
+</div>
+<figcaption>Predictions from the previous model in our supplementary video. Only the siren comes from an object in view.</figcaption></figure>
+<p>The model still highlights the ambulance in silence. Even when we replace the siren with music, it draws nearly the same mask. It found the right vehicle in the original clip, but that prediction alone tells us very little about how much it used the sound.</p>
+</section>
+<section id="examples">
+<h2>Does this happen with other sounds too?</h2>
+<p>We repeated the test with a performer, a cow and a chainsaw. Try switching between silence and the original audio. Watch how the human annotations change, then compare them with the predictions from SAMA and CAVP.</p>
+<figure>
+<div class="tracks" role="group" aria-label="Compare masks across four single-source videos">
+<button data-example="siren" aria-pressed="false">Original</button>
+<button data-example="silence" aria-pressed="true">Silence</button>
+<button data-example="noise" aria-pressed="false">Noise</button>
+<button data-example="music" aria-pressed="false">Off-screen</button>
+</div>
+<div class="gallery">
+<span>Video frame</span><img src="assets/siren0.webp" alt="Ambulance, performer, cow and chainsaw">
+<span>Ground truth</span><img src="assets/silence1.webp" alt="Four empty reference masks">
+<span>SAMA</span><img src="assets/silence2.webp" alt="SAMA highlights objects in all four scenes">
+<span>CAVP</span><img src="assets/silence3.webp" alt="CAVP highlights objects in all four scenes">
+</div>
+<figcaption id="gallery-note" aria-live="polite">In silence, the ground truth turns black. SAMA and CAVP still mark objects in all four scenes. White pixels indicate predicted or annotated sound sources.</figcaption>
+</figure>
+
+<p>To find out how widespread this was, we built <strong>AVSBench-Robust</strong>. We paired each video with its original soundtrack, silence, white noise and an unrelated sound from another scene. For the last three, there’s no visible source to mark. Every pixel the model highlights counts as a false positive.</p>
+<p>Across 740 single-source test videos, AVSegFormer still highlighted <strong>18.8% of the image</strong> on average under those three conditions. VCT, the model that scored 86.2 with the original sound, highlighted <strong>19.3%</strong>. That’s nearly a fifth of the frame when the mask should be empty.</p>
+</section>
+<section id="negative">
+<h2>Adding negative examples didn’t solve the problem</h2>
+<p>When the sound source is always visible during training, a model can do well by picking a prominent object. It rarely has a reason to leave the whole frame blank.</p>
+<p>We borrowed an idea from <strong>contrastive learning</strong>. Show the model the same ambulance with two different sounds. The siren gives us a positive pair, and the music gives us a negative pair. Can we teach the model to tell them apart?</p>
+<p>First we tried the simplest change. We added negative pairs to training and gave each one an empty target mask. We kept the rest of the training procedure the same.</p>
+<p>It didn’t help. For TPAVI, the fraction of pixels incorrectly marked on single-source videos went from <strong>18.6% to 18.9%</strong>. On videos with multiple sources, it rose from <strong>7.2% to 9.5%</strong>.</p>
+</section>
+<section id="method">
+<h2>Teaching the model to match sounds to what it sees</h2>
+<p>An empty mask tells the model which pixels to leave blank. We also know <em>why</em> the mask is empty. The music doesn’t come from anything on this street. We can use that fact as a training label.</p>
+<figure><a href="assets/training-architecture.png"><img src="assets/training-architecture.png" alt="Shared video features are paired with matching and unrelated audio. A classifier checks correspondence before fusion, and the decoder learns the target mask."></a>
+
+<figcaption>The two paths share the same video frames. The siren and the ambulance go together in the upper path. The unrelated sound in the lower path should produce an empty mask.</figcaption></figure>
+<p>Before the model combines the audio and visual features, we measure their cosine similarity. A lightweight classifier uses that score to predict whether the sound matches the scene.</p>
+<p>We train the classifier alongside the segmentation model. A binary cross-entropy loss encourages higher similarity for matching pairs and lower similarity for mismatched pairs. We call this <strong>classifier-guided similarity learning</strong>.</p>
+</section>
+<section id="results">
+<h2>Fewer false alarms, but what happens when the sound matches?</h2>
+<p>A model could avoid every false alarm by always returning an empty mask. So we checked both how often TPAVI marked pixels with unrelated or missing audio and how well it segmented the source when the sound matched.</p>
+<figure class="results">
+<div class="key"><span>Single source (S4)</span><span>Multiple sources (MS3)</span></div>
+<div class="plot"><strong>False-positive rate with unmatched audio ↓</strong>
+<div class="group"><span>Original TPAVI</span><div><div class="bar"><span class="sr">S4 </span><i style="width:93%"></i>18.6%</div><div class="bar"><span class="sr">MS3 </span><i style="width:36%"></i>7.2%</div></div></div>
+<div class="group"><span>With negative pairs</span><div><div class="bar"><span class="sr">S4 </span><i style="width:94.5%"></i>18.9%</div><div class="bar"><span class="sr">MS3 </span><i style="width:47.5%"></i>9.5%</div></div></div>
+<div class="group"><span>With negative pairs and classifier guidance</span><div><div class="bar"><span class="sr">S4 </span><i style="width:0%"></i>0.0%</div><div class="bar"><span class="sr">MS3 </span><i style="width:2%"></i>0.4%</div></div></div>
+</div>
+<div class="plot"><strong>Overall segmentation quality (global mIoU) ↑</strong>
+<div class="group"><span>Original TPAVI</span><div><div class="bar"><span class="sr">S4 </span><i style="width:35%"></i>35.0</div><div class="bar"><span class="sr">MS3 </span><i style="width:59.5%"></i>59.5</div></div></div>
+<div class="group"><span>With negative pairs</span><div><div class="bar"><span class="sr">S4 </span><i style="width:34.8%"></i>34.8</div><div class="bar"><span class="sr">MS3 </span><i style="width:55.5%"></i>55.5</div></div></div>
+<div class="group"><span>With negative pairs and classifier guidance</span><div><div class="bar"><span class="sr">S4 </span><i style="width:87.7%"></i>87.7</div><div class="bar"><span class="sr">MS3 </span><i style="width:66.6%"></i>66.6</div></div></div>
+</div>
+<figcaption>TPAVI training ablation from Table 3. Global mIoU rewards both accurate masks with matching audio and suppression of false masks with negative audio. Values are rounded to one decimal place.</figcaption></figure>
+<p>With classifier guidance, the false-positive rate fell to <strong>0.0% on S4</strong> at the reported precision and <strong>0.4% on MS3</strong>. Global mIoU rose on both test sets.</p>
+<p>When we restored the original audio on S4, TPAVI scored <strong>78.1 mIoU</strong>, compared with <strong>78.7</strong> before we changed the training (Table 1). So the model still traced the sound source, with a 0.6-point drop in overlap.</p>
+</section>
+<section id="demo">
+<h2>What do the models highlight when the sound changes?</h2>
+<p>Start with the ambulance and switch from the siren to silence. Then try the other scenes. The red overlay shows which pixels each model attributes to the sound.</p>
+<figure>
+<div class="scenes" role="group" aria-label="Choose a scene">
+<button data-scene="street" aria-pressed="true"><img src="assets/street-thumb.jpg" alt="">Ambulance</button>
+<button data-scene="family" aria-pressed="false"><img src="assets/family-thumb.jpg" alt="">Woman and baby</button>
+<button data-scene="duet" aria-pressed="false"><img src="assets/duet-thumb.jpg" alt="">Musicians</button>
+</div>
+<div class="tracks" role="group" aria-label="Choose a soundtrack">
+<button data-clip="siren" aria-pressed="true">Siren</button>
+<button data-clip="silence" aria-pressed="false">Silence</button>
+<button data-clip="noise" aria-pressed="false">Noise</button>
+<button data-clip="music" aria-pressed="false">Music</button>
+<button data-clip="voices" hidden>Original</button>
+<button data-clip="quiet" hidden>Silence</button>
+<button data-clip="static" hidden>Noise</button>
+<button data-clip="animals" hidden>Animals</button>
+<button data-clip="fork" hidden>Tuning fork</button>
+<button data-clip="rooster" hidden>Rooster</button>
+</div>
+<div id="fixed-track" hidden>Soundtrack · Rooster crowing off screen</div>
+<div class="labels"><span>Previous model</span><span>Ours</span></div>
+<div class="screen"><video playsinline controls preload="metadata" width="1080" height="498" poster="assets/siren.jpg" src="assets/siren.mp4" aria-label="Ambulance with a siren. Previous model on the left, ours on the right." aria-describedby="observation"></video></div>
+<div class="controls" hidden><button class="pill" id="play">▶ Play</button><input type="range" min="0" max="5" value="0" step=".01" aria-label="Video position in seconds"><output>0:00 / 0:05</output><button class="pill" id="mute">Mute</button></div>
+<figcaption id="observation" aria-live="polite">The siren is audible. Both models highlight the ambulance in red.</figcaption>
+</figure>
+
+<p>Think back to the street crossing. If the siren comes from somewhere else, highlighting a silent ambulance could send you looking in the wrong direction.</p>
+</section>
+<section id="citation">
+<div class="row"><h2>Citation</h2><button class="pill" aria-live="polite" id="copy">Copy BibTeX</button></div>
+<pre>@article{li2026avsbenchrobust,
+  title = {Do Audio-Visual Segmentation Models Truly Segment Sounding Objects?},
+  author = {Li, Jia and Zhao, Wenjie and Huang, Ziru and Guo, Yunhui and Tian, Yapeng},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume = {40},
+  number = {8},
+  pages = {6172--6180},
+  year = {2026},
+  doi = {10.1609/aaai.v40i8.37542}
+}</pre>
+
+</section>
+</article>
+</div></main>
+<footer><a href="https://jiali-home.github.io/">Jia Li’s homepage</a> · <a href="#top">Back to top ↑</a></footer>
+</body></html>

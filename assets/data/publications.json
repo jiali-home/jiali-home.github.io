@@ -257,6 +257,10 @@
     "link": "https://arxiv.org/abs/2502.00358",
     "links": [
       {
+        "label": "Project",
+        "url": "https://jiali-home.github.io/avsbench-robust/"
+      },
+      {
         "label": "Code",
         "url": "https://github.com/jiali-home/AVSBench-Robust"
       },
