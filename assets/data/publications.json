@@ -1,5 +1,48 @@
 [
   {
+    "title": "Online Egocentric Understanding for Reliable AI Assistance",
+    "tag": "AAAI 2027 — Doctoral Consortium",
+    "authors": [
+      "Jia Li"
+    ],
+    "image": "./assets/images/pub-thumbs/online-egocentric-understanding-for-reliable-ai-assistance.jpg",
+    "catalogThumb": "./assets/images/pub-thumbs/online-egocentric-understanding-for-reliable-ai-assistance.jpg",
+    "description": "An overview of my doctoral research on user understanding, environmental understanding, and reliable multimodal perception for AI assistance.",
+    "link": "./assets/AAAI27_DC_JiaLi.pdf",
+    "date": "2027-01",
+    "theme": "perception",
+    "modalities": ["visual", "audio", "gaze"]
+  },
+  {
+    "title": "Evaluating Situated Affordances in Egocentric Video",
+    "tag": "Preprint",
+    "authors": [
+      "Jia Li",
+      "Abdullah Khajamohideen",
+      "Ngoc Thien Dang Nguyen",
+      "Damien Delgado",
+      "Feiyu Du",
+      "Wenjie Zhao",
+      "Joel Gurivireddy",
+      "Jon E. Froehlich",
+      "Yuhang Zhao",
+      "Yapeng Tian"
+    ],
+    "image": "./assets/images/pub-thumbs/evaluating-situated-affordances-in-egocentric-video.jpg",
+    "catalogThumb": "./assets/images/pub-thumbs/evaluating-situated-affordances-in-egocentric-video.jpg",
+    "description": "EgoAffordance is a benchmark evaluating situated affordance understanding in first-person images and videos, testing functional-part selection and grounding (3,051 questions across 1,305 images) as well as causal action feasibility and outcome judgments across unfolding egocentric video.",
+    "link": "https://jiali-home.github.io/egoaffordance/assets/paper.pdf",
+    "links": [
+      {
+        "label": "Project",
+        "url": "https://jiali-home.github.io/egoaffordance/"
+      }
+    ],
+    "date": "2026-12",
+    "theme": "reasoning",
+    "modalities": ["visual", "text"]
+  },
+  {
     "title": "GenAV-1.5M: Scaling In-the-Wild Audio-Visual Data for Generation",
     "tag": "Preprint",
     "authors": [
@@ -49,6 +92,12 @@
     "image": "./assets/images/ARGaze.png",
     "description": "ARGaze reformulates online egocentric gaze estimation as causal autoregressive sequence prediction with a bounded gaze history window, enabling constant-memory streaming and faster inference with improved robustness.",
     "link": "https://openreview.net/forum?id=IEoQd2RT1m",
+    "links": [
+      {
+        "label": "Project",
+        "url": "https://jiali-home.github.io/argaze/"
+      }
+    ],
     "date": "2026-10",
     "theme": "perception",
     "modalities": ["visual", "gaze"],

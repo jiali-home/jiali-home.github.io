@@ -7,6 +7,10 @@
       {
         "href": "https://openreview.net/forum?id=IEoQd2RT1m",
         "label": "OpenReview"
+      },
+      {
+        "href": "https://jiali-home.github.io/argaze/",
+        "label": "Project"
       }
     ]
   },
@@ -14,7 +18,12 @@
     "date": "2026-11",
     "icon": "school-outline",
     "text": "I was accepted to the **AAAI-27 Doctoral Consortium** with \"Online Egocentric Understanding for Reliable AI Assistance\"! 🎉",
-    "links": []
+    "links": [
+      {
+        "href": "./assets/AAAI27_DC_JiaLi.pdf",
+        "label": "Research Overview (PDF)"
+      }
+    ]
   },
   {
     "date": "2026-10",
