@@ -1,4 +1,8 @@
-# The Inside Map of Computer Science: What You Learn, What You Build, and Where It Can Take You
+---
+layout: post
+title: "The Inside Map of Computer Science: What You Learn, What You Build, and Where It Can Take You"
+summary: "An inside map of Computer Science: what the field teaches you to see, what it teaches you to build, and where it can take you."
+---
 
 Think of this as the first stop in an *Inside the Majors* series.
 

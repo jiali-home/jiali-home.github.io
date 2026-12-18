@@ -1,9 +1,30 @@
 [
   {
-    "title": "Hello, World",
-    "date": "2024-09-01",
-    "summary": "Kicking off the blog with a quick intro.",
-    "image": "./assets/images/project-1.jpg",
-    "link": "./blog/hello-world.html"
+    "title": "The Inside Map of Computer Science: What You Learn, What You Build, and Where It Can Take You",
+    "date": "2026-04-29",
+    "tag": "Education & Career",
+    "summary": "An inside map of Computer Science: what the field teaches you to see, what it teaches you to build, and where it can take you.",
+    "link": "/blog/2026/04/29/inside-of-CS/"
+  },
+  {
+    "title": "Measuring Uncertainty Estimation: How to Evaluate Confidence in Language Models",
+    "date": "2025-10-22",
+    "tag": "LLMs & Uncertainty",
+    "summary": "A guide to key evaluation metrics for Uncertainty Estimation in LLMs, focusing on the Prediction Rejection Ratio (PRR).",
+    "link": "/blog/2025/10/22/evaluate-ue/"
+  },
+  {
+    "title": "Decoding the Unknown: A Look into Uncertainty Estimation Methods for Language Models",
+    "date": "2025-10-21",
+    "tag": "LLMs & Uncertainty",
+    "summary": "An overview of Uncertainty Estimation (UE) methods for quantifying how confident a large language model is in its predictions.",
+    "link": "/blog/2025/10/21/ue-methods/"
+  },
+  {
+    "title": "So, how attention actually works?",
+    "date": "2025-10-19",
+    "tag": "Deep Learning",
+    "summary": "Why attention was needed, how Query, Key, and Value work, and how self-attention powers modern Transformers.",
+    "link": "/blog/2025/10/19/how-attention-works/"
   }
 ]

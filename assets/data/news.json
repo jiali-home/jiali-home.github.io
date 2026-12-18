@@ -85,6 +85,10 @@
       {
         "href": "https://doi.org/10.1609/aaai.v40i8.37542",
         "label": "paper"
+      },
+      {
+        "href": "https://jiali-home.github.io/avsbench-robust/",
+        "label": "Project"
       }
     ]
   },

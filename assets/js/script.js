@@ -993,27 +993,23 @@ function renderBlog(items) {
   const list = document.getElementById('blog-list');
   if (!list || !Array.isArray(items)) return;
   // Sort by date desc (YYYY-MM or YYYY-MM-DD)
-  items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const liHTML = items.map(p => {
+  const sorted = [...items].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const liHTML = sorted.map(p => {
     const title = escapeHTML(p.title || '');
     const date = escapeHTML(p.date || '');
+    const tag = p.tag ? `<span class="blog-card-tag">${escapeHTML(p.tag)}</span>` : '';
     const summary = escapeHTML(p.summary || '');
-    const image = p.image || '';
-    const link = p.link || '#';
-    const alt = title;
+    const link = escapeHTML(p.link || '#');
     return `
-      <li class="blog-post-item">
-        <a href="${link}">
-          <figure class="blog-banner-box">
-            ${image ? `<img src="${image}" alt="${alt}" loading="lazy">` : ''}
-          </figure>
-          <div class="blog-content">
-            <div class="blog-meta">
-              <p class="blog-category">${date}</p>
-            </div>
-            <h3 class="h3 blog-item-title">${title}</h3>
-            <p class="blog-text">${summary}</p>
+      <li class="blog-card-item">
+        <a class="blog-card-link" href="${link}">
+          <div class="blog-card-meta">
+            <time class="blog-card-date">${date}</time>
+            ${tag}
           </div>
+          <h3 class="h3 blog-card-title">${title}</h3>
+          <p class="blog-card-summary">${summary}</p>
+          <span class="blog-card-read">Read post &rarr;</span>
         </a>
       </li>`;
   }).join('\n');

@@ -1,8 +1,8 @@
 ---
-
-## layout: post
-title: So, how attention actually works?
-summary: Why attention was needed? what it is?
+layout: post
+title: "So, how attention actually works?"
+summary: "Why attention was needed, how Query, Key, and Value work, and how self-attention powers modern Transformers."
+---
 
 When I first hear the term attention in deep learning, it sounds almost human — as if the model is “focusing” on certain parts of the input more than others. And that’s actually not too far from the truth. The attention mechanism allows a model to decide which pieces of information are most relevant when processing a sequence, whether that’s a sentence, an image, or even a series of actions.
 

@@ -1,9 +1,8 @@
 ---
-
-## layout: post
-
-title: Measuring Uncertainty Estimation - How to Evaluate Confidence in Language Models
-summary: A blog post about PRR
+layout: post
+title: "Measuring Uncertainty Estimation: How to Evaluate Confidence in Language Models"
+summary: "A guide to key evaluation metrics for Uncertainty Estimation in LLMs, focusing on the Prediction Rejection Ratio (PRR)."
+---
 
 In the world of **Large Language Models (LLMs)**, understanding *what a model knows* is just as important as understanding *what it doesn’t*.  
 Uncertainty Estimation (UE) methods help us quantify a model’s confidence in its outputs — but how do we know if a UE method itself is **effective**?
