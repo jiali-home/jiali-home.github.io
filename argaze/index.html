@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARGaze · Online Egocentric Gaze Estimation</title>
+<meta name="description" content="ARGaze predicts where a camera wearer is looking as first-person video arrives. Explore paired video examples, the model architecture and streaming benchmarks.">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/forward/steps.js"></script>
+<script defer src="page.js"></script>
+</head>
+<body id="top">
+
+<header><nav aria-label="Project">
+<a class="brand" href="#top"><svg viewBox="0 0 42 32" aria-hidden="true"><path d="M2 16Q21 -10 40 16Q21 42 2 16Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="21" cy="16" r="8" fill="currentColor"/><circle cx="24" cy="13" r="2.5" fill="white"/></svg>ARGaze</a>
+<a href="#demo">Demo</a><a href="#method">Method</a><a href="#results">Results</a><a class="pill" href="#citation">Cite</a>
+</nav></header>
+<main>
+<div class="intro">
+<div class="row">December 2026 · Transactions on Machine Learning Research</div>
+<h1>ARGaze: Autoregressive Transformers for Online Egocentric Gaze Estimation</h1>
+<p class="deck">A wearable assistant can see every object on a crowded counter. Which one needs a timely hint? The wearer’s gaze offers a clue, but the assistant has to estimate it without seeing future frames.</p>
+<div class="authors">
+<span>Jia Li<sup>1</sup></span> <span>Wenjie Zhao<sup>1</sup></span> <span>Yuheng Wu<sup>2</sup></span> <span>Ruijia Chen<sup>2</sup></span> <span>Bolin Lai<sup>3</sup></span>
+<span>Shijian Deng<sup>1</sup></span> <span>Jon E. Froehlich<sup>4</sup></span> <span>Yuhang Zhao<sup>2</sup></span> <span>Yapeng Tian<sup>1</sup></span>
+</div>
+<details><summary>Author affiliations</summary><div class="affils"><span><sup>1</sup>The University of Texas at Dallas</span> <span><sup>2</sup>University of Wisconsin–Madison</span> <span><sup>3</sup>Amazon AGI</span> <span><sup>4</sup>University of Washington</span></div></details>
+<div class="resources">The paper and code will be released soon. · <a href="#citation">BibTeX</a></div>
+</div>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+<a href="#attention">Following attention</a>
+<a href="#method">How ARGaze uses memory</a>
+<a href="#demo">Video comparisons</a>
+<a href="#results">Beyond eight frames</a>
+<a href="#recovery">After a gaze shift</a>
+<a href="#latency">Time per frame</a>
+<a href="#citation">Citation</a>
+</nav>
+<article>
+<section id="attention">
+<figure>
+<video id="opening" muted playsinline loop controls preload="metadata" poster="assets/attention.jpg" width="640" height="480" src="assets/attention.mp4" aria-label="Recorded gaze moves from the wipes to the paper towel roll, then to the counter and back to the wipes."></video>
+<figcaption>Follow the red ring. It marks the wearer’s recorded gaze. The video pauses briefly at six moments so you can see when the eyes move ahead of the hand.</figcaption>
+<div class="row opening-tools"><button class="pill" id="motion" hidden>Play</button><a href="assets/attention.gif">View GIF</a></div>
+</figure>
+<details class="stills"><summary>Compare the six moments side by side</summary>
+<div class="frames">
+<img src="assets/gaze-00.jpg" alt="1. The wearer looks at the disinfecting wipes.">
+<img src="assets/gaze-02.jpg" alt="2. Gaze shifts to the paper towel roll as the hand reaches for it.">
+<img src="assets/gaze-06.jpg" alt="3. Gaze stays on the roll as the wearer lifts it.">
+<img src="assets/gaze-10.jpg" alt="4. The wearer looks down at the counter while still holding the roll.">
+<img src="assets/gaze-12.jpg" alt="5. Gaze returns to the wipes.">
+<img src="assets/gaze-14.jpg" alt="6. Gaze stays on the wipes as the wearer grasps them.">
+</div>
+</details>
+<h2>When does the past help?</h2>
+<p>Imagine highlighting every tool on a kitchen counter at once. The overlays could obscure the very thing the wearer needs to see. Gaze could help a wearable assistant decide which object to highlight and when. An offline model can look ahead to see what the wearer picks up. A live assistant has only the current frame and the past.</p>
+<p>Look at the paper towel roll. As the wearer lifts it, their gaze stays on it. The previous frame gives us a useful clue. Then the wearer looks down at the counter while their hand is still on the roll. Following the same clue now leads us astray.</p>
+<p><strong>How can we keep predictions steady during a fixation and update them quickly when gaze shifts?</strong></p>
+</section>
+<section id="method"><h2>How ARGaze uses memory</h2>
+<p>At inference time, ARGaze sees only the video. For each new frame, it uses its recent gaze predictions to guide a search through cached visual features. This lets the model revisit the part of a previous frame that likely held the wearer’s attention.</p>
+<figure id="forward" aria-label="One streaming prediction with cached history">
+<a id="stage-link" href="assets/model.png"><img id="stage" width="1540" height="660" src="assets/model.png" alt="ARGaze architecture"></a>
+<div id="walkthrough" hidden>
+<input id="step" aria-label="Forward pass step" type="range" min="1" max="9" value="1">
+<div class="row">
+<strong id="stage-title"></strong>
+<div class="toggle">
+<button id="prev" aria-label="Previous step">←</button>
+<button id="play">Play</button>
+<button id="next" aria-label="Next step">→</button>
+</div>
+</div>
+<p id="stage-text"></p>
+</div>
+<figcaption>One prediction with recent history in memory. <a href="assets/ARGaze-forward.gif">View GIF</a> · <a href="assets/model.png">Full diagram</a></figcaption>
+</figure>
+<p>The model then attends to the current frame before drawing a new heatmap. It stores the frame features and the predicted heatmap for the next step. The memory has a fixed capacity, so even a long video needs only a bounded history.</p>
+</section>
+<section id="demo"><h2>Can the model follow the wearer’s gaze?</h2>
+<p>Try both scenes below. Watch for moments when the hand moves away from the red marker. Which prediction stays closer to the wearer’s gaze?</p>
+<figure>
+<video controls playsinline muted preload="metadata" width="1280" height="540" poster="assets/read.jpg" src="assets/read.mp4" aria-label="Reading comparison, GLC on the left and ARGaze on the right" aria-describedby="caption"></video>
+<div class="row controls">
+<div class="toggle"><button data-scene="read" aria-pressed="true">Reading</button><button data-scene="organize" aria-pressed="false">Organizing</button></div>
+<div class="legend"><i></i>Recorded gaze <i></i>Prediction</div>
+</div>
+<figcaption id="caption" aria-live="polite"><span data-caption="read">At 3 seconds, pause as the page turns. The green crosshair on the left follows the hand. On the right, it lands closer to the red marker on the page.</span><span data-caption="organize" hidden>As the wearer lifts the roll, watch the two green crosshairs move toward the hand. The red gaze marker stays lower in the frame.</span></figcaption>
+</figure>
+<details><summary>About these clips</summary>The panels show the same frames at 30 fps. The first few frames lack an ARGaze overlay. The exact GLC variant and checkpoints are unknown, so we use these clips only as illustrations.</details>
+</section>
+<section id="results"><h2>What happens when a prediction becomes memory?</h2>
+<p>Each heatmap helps guide the next prediction. If one estimate misses a shift, that mistake could influence the frames that follow. To see how that plays out, we compared short clips with longer stretches of uninterrupted prediction.</p>
+<p>We first evaluated every frame in eight-frame clips. ARGaze scored higher than GLC+DINOv3 on all three datasets. On Ego4D, the difference was 2.78 F1 points.</p>
+<table>
+<caption>All-frame F1 on eight-frame clips. Higher is better. EgoExo4D uses the full eligible IID test split.</caption>
+<thead><tr><th>Dataset</th><th>GLC+DINOv3</th><th>ARGaze</th></tr></thead>
+<tbody>
+<tr><th>EGTEA Gaze+</th><td>44.86</td><td>47.23</td></tr>
+<tr><th>Ego4D</th><td>41.76</td><td>44.54</td></tr>
+<tr><th>EgoExo4D</th><td>61.90</td><td>62.33</td></tr>
+</tbody></table>
+<p>We then ran each model for 30 steps, resetting its state at the start of each sequence and scoring the final 23 steps after a seven-step warm-up. The F1 advantage over GLC+DINOv3 grew on all three datasets.</p>
+<table>
+<caption>ARGaze’s lead over GLC+DINOv3 in F1 points. Each column compares the two models under the same evaluation protocol.</caption>
+<thead><tr><th>Dataset</th><th>8-frame clips</th><th>30-step rollouts</th></tr></thead>
+<tbody><tr><th>EGTEA Gaze+</th><td>+2.37</td><td>+3.92</td></tr>
+<tr><th>Ego4D</th><td>+2.78</td><td>+4.05</td></tr>
+<tr><th>EgoExo4D</th><td>+0.43</td><td>+1.24</td></tr></tbody>
+</table>
+<p>How much does it matter which memories the model retrieves? In a separate 30-step Ego4D experiment, a model using only the current frame scored 40.28 F1. Adding cached visual features raised that to 40.79. Using predicted gaze to guide retrieval brought it to <strong>45.17</strong>.</p>
+<h3>Streaming full Ego4D videos</h3>
+<p>With no resets within each video, ARGaze scored <strong>45.11 F1</strong> and GLC+DINOv3 scored <strong>41.07</strong>. The gap stayed close to four points across reset intervals from 8 to 240 seconds.</p>
+<small>The no-reset comparison covers 82,590 valid frames. The 95% video-level bootstrap interval for the 4.04-point gain is 1.51 to 7.06.</small>
+</section>
+<section id="recovery">
+<h2>How quickly does ARGaze recover after a shift?</h2>
+<p>Consider the moment the wearer looks away from the roll. An average score over a whole clip can hide a delay right there. We identified gaze shifts from recorded eye movements on Ego4D and measured the distance between predicted and recorded gaze at the shift and over the next five frames.</p>
+<figure><img class="chart" loading="lazy" src="assets/recovery.png" alt="ARGaze has lower mean gaze error than GLC* and GRU-compressed memory at the shift and at each of the next five frames.">
+<figcaption>Lower is better. At the shift, mean distance in normalized image coordinates was 0.1215 for ARGaze, 0.1338 for GLC* and 0.1331 for the GRU model. ARGaze also reduced its error more in the first frame after the shift.</figcaption></figure>
+</section>
+<section id="latency"><h2>How much time does each frame take?</h2>
+<p>Reusing cached features brought ARGaze’s mean model time down from 16.27 to <strong>8.95 ms per frame</strong>. With caching enabled for both models, GLC+DINOv3 took 104.10 ms per frame.</p>
+<p>We used one NVIDIA A30, a batch size of one, the same backbone and 224-pixel inputs. The broader runtime measurement reached 14.59 ms for ARGaze and 111.46 ms for GLC+DINOv3.</p></section>
+<section id="citation"><div class="row"><h2>Citation</h2><button class="pill" id="copy" aria-live="polite">Copy BibTeX</button></div>
+<pre><code>@article{li2026argaze,
+  title = {{ARGaze}: Autoregressive Transformers for Online Egocentric Gaze Estimation},
+  author = {Li, Jia and Zhao, Wenjie and Wu, Yuheng and Chen, Ruijia and Lai, Bolin and
+            Deng, Shijian and Froehlich, Jon E. and Zhao, Yuhang and Tian, Yapeng},
+  journal = {Transactions on Machine Learning Research},
+  year = {2026}
+}</code></pre></section>
+</article>
+</div>
+</main>
+<footer>Contact <a href="mailto:Jia.Li@utdallas.edu">Jia Li</a> or <a href="mailto:Yapeng.Tian@utdallas.edu">Yapeng Tian</a>.</footer>
+</body></html>
