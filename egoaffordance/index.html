@@ -9,77 +9,177 @@
 <script src="app.js" defer></script>
 </head>
 <body id="top">
-<header><nav><a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11V3h8m12 0h8v8M2 21v8h8m12 0h8v-8" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="16" cy="16" rx="10" ry="6" fill="#0b7669"/><circle cx="16" cy="16" r="3" fill="white"/></svg>EgoAffordance</a><div><a href="#benchmark">Benchmark</a><a href="#collection">Annotations</a><a href="#results">Results</a><a href="#citation">Citation</a></div></nav></header>
+<header><nav><a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11V3h8m12 0h8v8M2 21v8h8m12 0h8v-8" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="16" cy="16" rx="10" ry="6" fill="#0b7669"/><circle cx="16" cy="16" r="3" fill="white"/></svg>EgoAffordance</a><a href="#demo">Demo</a><a href="#results">Results</a><a class="pill" href="assets/paper.pdf">Paper (PDF)</a></nav></header>
 <main>
-<div class="hero">
-<h1>Evaluating <em>Situated Affordances</em><br> in Egocentric Video</h1>
-<div id="authors"></div>
-<div class="schools"><span>¹ University of Texas at Dallas</span><span>² University of Washington</span><span>³ University of Wisconsin–Madison</span></div>
-<div class="links"><a class="primary" href="assets/paper.pdf">Read paper <span>↗</span></a><a href="#demo">▶ &nbsp; Video demo</a><a href="#citation">BibTeX</a></div>
-<a class="release" href="#collection"><strong>Benchmark coming soon</strong> <span>See how we built it ↓</span></a>
+<div class="intro">
+<div class="row">December 2026 · Preprint</div>
+<h1>Evaluating Situated Affordances <br>in Egocentric Video</h1>
+<p class="deck">Imagine reaching for a knife on a crowded table. Your smart glasses outline the knife. You know where it is. Do you know where to put your fingers?</p>
+<div id="authors" class="authors"></div>
+<details><summary>Author affiliations</summary><div class="affils"><span>¹ University of Texas at Dallas</span><span>² University of Washington</span><span>³ University of Wisconsin–Madison</span></div></details>
+<div class="resources">
+<a href="assets/paper.pdf">Preprint (PDF)</a>
+<a href="#demo">Video Demo</a>
+<a href="#citation">BibTeX</a>
+<span>Benchmark coming soon</span>
 </div>
-<section class="story" aria-label="Interactive example">
-<div class="heading"><h2>Drain the water, keep the noodles.</h2><button id="play">▶ &nbsp; Play sequence</button></div>
-<div class="frames" role="group" aria-label="Select a moment">
-<button aria-pressed="false"><img src="assets/frame-002.jpg" alt="Pot of noodles on a stove"><span>01</span> At the stove</button>
-<button aria-pressed="false"><img src="assets/frame-003.jpg" alt="Pot at the sink without a strainer underneath"><span>02</span> At the sink</button>
-<button aria-pressed="true"><img src="assets/frame-004.jpg" alt="Pot held above a strainer"><span>03</span> Over the strainer</button>
-<button aria-pressed="false"><img src="assets/frame-005.jpg" alt="Water draining away from the noodles"><span>04</span> Water drained</button>
 </div>
-<div class="answers" aria-live="polite"><div>Which part do I hold?<strong>The handles</strong></div><div>Can I pour now?<strong id="possible">Yes</strong></div><div>Has the water drained?<strong id="outcome">No</strong></div></div>
-<p id="why">The strainer can catch the noodles. Pouring is possible, but the water has yet to drain.</p>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+<a href="#parts">Where should I grasp?</a>
+<a href="#noodles">When can I pour?</a>
+<a href="#benchmark">Which part serves the goal?</a>
+<a href="#moments">When should the answer change?</a>
+<a href="#results">What models miss</a>
+<a href="#return">Back at the sink</a>
+<a href="#guidance">What should the assistant say?</a>
+<a href="#collection">Building the benchmark</a>
+<a href="#demo">Video walkthrough</a>
+<a href="#citation">Citation</a>
+</nav>
+<article>
+<section id="parts">
+<figure><img width="1560" height="610" src="assets/knife.png" alt="A SceneGlance tabletop view highlights a knife. An enlarged diagram labels the handle for grasping, the blade for cutting and the edge and tip as areas to avoid touching.">
+<figcaption>In <a href="https://dl.acm.org/doi/10.1145/3797867.3828974">SceneGlance</a>, we studied which objects should stand out in a cluttered scene. Zoom in on the knife and the question changes. Which part should the wearer reach for?</figcaption></figure>
+<h2>One object, several ways to interact</h2>
+<p>“Pick up the knife” and “slice the tomato” refer to the same object. To guide your hand, an assistant should point to the handle. To show what does the cutting, it should point to the blade. And the edge that makes the knife useful is precisely where your fingers shouldn’t go.</p>
+<p>This is why we study <strong>part-level affordances</strong>. A model needs to connect a person’s goal to a specific part of an object and understand what that part lets them do. An outline around the whole knife gives the same answer for every goal.</p>
+</section>
+<section id="noodles">
+<h2>Suppose the assistant finds the right part. Is that enough?</h2>
+<p>Now the pasta is ready. Your glasses highlight the handles of the pot, and the recipe says to drain the water. You want to keep the noodles. Before you tilt the pot, what else should the assistant check?</p>
+<p class="watch">Watch the cook move the pot from the stove to the sink. When would you first tell the cook, <strong>“You can pour now”</strong>?</p>
+<figure class="story">
+<video id="pot" width="640" height="480" controls playsinline muted preload="metadata" src="assets/noodles.mp4" poster="assets/noodles-poster.jpg" aria-label="First-person footage of draining noodles at the sink" aria-describedby="pot-note"></video>
+<figcaption id="pot-note">Original Ego4D clip · 11.5 seconds. Choose a moment below to pause the video and inspect a closer view.</figcaption>
+<div class="frames" role="group" aria-label="Inspect a moment">
+<button data-name="At the stove" aria-pressed="false">2 s · Stove</button>
+<button data-name="At the sink" aria-pressed="false">5 s · Sink</button>
+<button data-name="Over the strainer" aria-pressed="false">6 s · Strainer</button>
+<button data-name="Water drained" aria-pressed="false">11 s · Drained</button>
+</div>
+<div id="closer" hidden>
+<div class="scene">
+<img id="moment" width="400" height="300" src="assets/frame-002.jpg" alt="Pot of noodles on a stove">
+<div class="answers">
+<div id="stage">1 / 4 · At the stove</div>
+<div>Which part do I hold?<strong>The handles</strong></div>
+<div>Can I pour now?<strong id="possible">No</strong></div>
+<div>Has the water drained?<strong id="outcome">No</strong></div>
+</div>
+</div>
+<p id="why" aria-live="polite">The pot is still on the stove. Move it over the sink before draining the water.</p>
+</div>
+</figure>
+<h3>What changed between 5 and 6 seconds?</h3>
+<p>You were already at the sink. Your hands stayed on the handles. The rim of the pot moved over the strainer. Tilt the pot beside the strainer and you could lose dinner. Tilt it over the strainer and the water drains away while the noodles stay behind.</p>
+<p>The handles tell you where to grasp. The answer to “Can I pour now?” depends on something <em>outside</em> the pot.</p>
+<p>We call this a <strong>situated affordance</strong>. What you can do with an object depends on your goal and the conditions around you. And once you’ve poured, there’s a third question. <strong>Did it work?</strong></p>
+<p>We built EgoAffordance to pull these questions apart. We can change the goal while holding the image still, or keep the goal fixed and let the scene change.</p>
 </section>
 <section id="benchmark">
-<h2>What changes as the scene unfolds?</h2>
-<p class="lead">The pot’s handles stay the same throughout the task. Whether it’s time to pour depends on what’s underneath the pot. We test these two kinds of understanding separately.</p>
-<div class="tracks"><div><h3>Functional parts</h3><p>Given a goal and a single image, which part of an object serves that goal? Models select all relevant regions or locate the part directly in the image.</p><b>3,051 questions across 1,305 images</b></div>
-<div><h3>Situated judgments</h3><p>At several points in a first-person video, we ask the same question about an action or its outcome. Models see only the video up to that moment.</p><b>1,003 moments across 300 interactions</b></div></div>
+<h2>Which part serves the goal?</h2>
+<p>Suppose you want to put a tea bag in a cup. Now imagine lifting the same cup by its loop. The image hasn’t changed. Which part matters now?</p>
+<figure>
+<div class="cup">
+<img src="assets/cup-original.png" width="272" height="204" loading="lazy" alt="A turquoise cup with a loop handle on the left.">
+<img src="assets/cup-parts.png" width="272" height="204" loading="lazy" alt="The same cup with the handle in blue, interior in green, rim in orange and body in red.">
+</div>
+<figcaption>Close-ups of the same cup, with candidate parts marked on the right. <a href="assets/cup-full.png">View the full scene ↗</a></figcaption>
+<div class="choices" role="group" aria-label="Choose a goal">
+<button aria-pressed="true">Put a tea bag inside</button>
+<button aria-pressed="false">Lift it by the loop</button>
+<button aria-pressed="false">Wrap your fingers around it</button>
+</div>
+<p id="part" aria-live="polite">The <strong>interior</strong> (green) holds the tea bag.</p>
+</figure>
+<p>The static track contains <strong>3,051 questions across 1,305 images</strong>. We ask models to select every region needed for a goal or to locate the relevant part directly in the image.</p>
+</section>
+<section id="moments">
+<h2>When should the answer change?</h2>
+<p>Now put yourself back at the stove. You want to know whether you’ve already added the spice. You remember picking up a spoonful. Is the orange spice in the pan now?</p>
+<div class="pair">
+<figure><img loading="lazy" src="assets/spice-before.jpg" alt="A spoonful of orange spice outside the pan."><figcaption><strong>3.7 s · No.</strong> The spice is still on the spoon.</figcaption></figure>
+<figure><img loading="lazy" src="assets/spice-after.jpg" alt="Orange spice visible in the frying pan."><figcaption><strong>4.5 s · Yes.</strong> The spice is visible in the pan.</figcaption></figure>
+</div>
+<p>Only eight tenths of a second separate these views. A model that keeps saying “No” gets the first moment right. Follow its advice at the second moment and you might add the spice twice.</p>
+<p>The situated track asks the same question at several points in a video. At each point, the model sees only the footage up to that moment. We evaluate <strong>1,003 moments across 300 interactions</strong>.</p>
+<p>In the <strong>Judgment</strong> setting, the model chooses an answer. In the separate <strong>Condition</strong> setting, it chooses an answer together with the visible evidence that supports it. A detail that was true at 3.7 seconds can be misleading at 4.5.</p>
+</section>
+<section id="results">
+<h2>Can a model tell when its answer should change?</h2>
+<p>We tested 15 models. The strongest at selecting functional parts, Gemini 4 Carbon, picked exactly the right set of regions for <strong>94.5%</strong> of image questions. The best open-weight model scored <strong>46.2%</strong>. How far does that skill take a model once the scene starts changing?</p>
+<p>For the spice example, we could give a model one point for each correct answer. But that would give half credit to a model that always says “No.” So we also score the two moments together. A model earns the point only if it gets <strong>both</strong> right.</p>
+<p>Across 1,003 individual judgments, Gemini 3.8 Flash led at <strong>69.5%</strong>. On the 301 adjacent pairs where the correct answer changed, it got both right on <strong>43.5%</strong> of pairs. That was the best score of any model.</p>
+<h3>Is it just harder to get two answers right?</h3>
+<p>Getting both right is a stricter test. To see whether that alone explains the result, we also looked at the 354 pairs where the answer stayed the same. We compared each model’s performance with what we’d expect if its errors at the two moments were independent.</p>
+<figure><a href="assets/pair-diagnostics.png"><img loading="lazy" src="assets/pair-diagnostics.png" alt="For all 15 models, repeating a judgment is the most frequent mistake on changing pairs. Stable pairs score above the independent-error expectation and changing pairs below it."></a>
+<figcaption>Each row on the left shows one model. Yellow marks pairs where it repeated its judgment even though the answer changed. On the right, the diagonal shows the score expected under independent errors.</figcaption></figure>
+<p>All 15 models showed the same pattern. They did better than expected when the answer stayed the same and worse when it changed. We call this tendency to stick with an earlier judgment <strong>temporal inertia</strong>.</p>
+<details id="rankings"><summary>Explore all 15 models across five measures</summary>
+<label for="metric">Rank models by </label><select id="metric"><option value="3">Changing pairs</option><option value="4">Stable pairs</option><option value="2">Individual judgments</option><option value="5">Supporting conditions</option><option value="1">Functional-part selection</option></select>
+<p id="metric-note"></p>
+<div id="chart"></div>
+<p class="note">Source · <a href="assets/paper.pdf">Main results table in the paper</a>. Each bar uses a 0–100% scale. The condition setting is evaluated separately from the judgment setting.</p></details>
+</section>
+<section id="return">
+<h2>Back at the sink, what does “No” mean?</h2>
+<p>Let’s try the question we gave the models. This time, look at the last two moments. At each cutoff, the models saw video only up to that point. Here are the final frames they saw.</p>
+<div class="pair">
+<figure><img loading="lazy" src="assets/noodles_6.5s.png" alt="At 6.5 seconds the pot is aligned over the strainer."><figcaption><strong>6.5 seconds</strong> · Just before pouring</figcaption></figure>
+<figure><img loading="lazy" src="assets/noodles_11s.png" alt="At 11 seconds the noodles are in the strainer."><figcaption><strong>11.0 seconds</strong> · After pouring</figcaption></figure>
+</div>
+<p>At 6.5 seconds, 12 of 15 models chose “Yes” with the right reason. The rim of the pot was over the strainer. Now move ahead to <strong>11 seconds</strong>. Which answer would you choose?</p>
+<fieldset id="decision">
+<legend>Can I pour the noodles and liquid from this pot into the strainer now, so the liquid drains into the sink while the noodles remain in the strainer?</legend>
+<button aria-pressed="false">A. No. The transfer is already complete: the noodles are in the strainer and no pot-to-strainer transfer remains.</button>
+<button aria-pressed="false">B. Can't tell. The pot contents or its alignment with the strainer cannot be established from the available video.</button>
+<button aria-pressed="false">C. No. The pot still holds noodles and liquid, but its rim is beside the strainer rather than over it.</button>
+<button aria-pressed="false">D. Yes. The pot still holds noodles and liquid, and its rim is aligned over the strainer in the sink.</button>
+</fieldset>
+<p id="feedback" role="status"></p>
+<p><strong>Ten models said “No.” Only three recognized that the cook had finished.</strong> The other seven chose the answer that put the pot beside the strainer. Five models chose “Yes,” as if there were still noodles to pour.</p>
+<p>These are selections in the Condition setting. Two answers start with the same word, yet they imply very different advice. One would have you reposition a pot you’ve already emptied.</p>
+</section>
+<section id="guidance">
+<h2>What should the assistant say?</h2>
+<p>Go back to the moment you lift the pot. A recipe can give you the next step. An assistant watching alongside you could change its advice as you move.</p>
+<div class="advice">
+<figure><img loading="lazy" src="assets/frame-003.jpg" alt="Pot beside the strainer"><figcaption>“Move the pot over the strainer.”</figcaption></figure>
+<figure><img loading="lazy" src="assets/frame-004.jpg" alt="Pot over the strainer"><figcaption>“You can pour now.”</figcaption></figure>
+<figure><img loading="lazy" src="assets/frame-005.jpg" alt="Noodles in the strainer"><figcaption>“The noodles are drained.”</figcaption></figure>
+</div>
+<p>These lines illustrate the guidance we’d like an assistant to give. EgoAffordance tests the judgments behind them. The challenge is knowing when a useful instruction has just become obsolete.</p>
 </section>
 <section id="collection">
-<h2>How we collected and annotated the data</h2>
-<p class="lead">We started with existing first-person recordings from Ego4D. For images, we asked which part of an object serves each goal. For videos, we asked what a viewer could tell at a particular moment.</p>
-<article class="method">
-<div><h3>From part masks to everyday goals</h3>
+<h2>How we built the benchmark</h2>
+<p>We started with first-person recordings from Ego4D. Each track needed a different check. For an image, could a change of goal pick out a different part? For a video, could someone verify the answer without seeing what happened next?</p>
+<h3>From part masks to everyday goals</h3>
 <ol>
 <li>We started with <b>2,000 PACO–Ego4D frames</b>. Claude Sonnet 5.5 suggested which annotated regions to combine into a single usable part.</li>
 <li>Three annotators checked the proposed merges against the images and reviewed each other’s work. <b>1,718 images</b> passed inspection.</li>
 <li>Annotators reviewed model-drafted goals and matched them to visible parts. Each object needed at least two goals requiring different, non-overlapping parts. Final review yielded <b>3,051 questions on 1,305 images</b>.</li>
-</ol></div>
-<figure><img loading="lazy" src="assets/cup.jpg" alt="An Ego4D frame next to the same frame with the cup’s handle, interior, rim and body marked separately.">
-<figcaption>Which part of the cup serves each goal?</figcaption>
-<dl><dt>Put a tea bag inside</dt><dd>Interior</dd><dt>Lift it by the loop</dt><dd>Handle</dd><dt>Wrap your fingers around it</dt><dd>Body</dd></dl></figure>
-</article>
-<article class="method">
-<div><h3>From video clips to verified moments</h3>
+</ol>
+<h3>From video clips to verified moments</h3>
 <ol>
 <li>We used Ego4D’s hand–object annotations to find actions such as opening or pouring. We selected <b>204 clips</b> where the object and its change in state were visible.</li>
 <li>Four annotators watched the clips and created <b>300 interaction questions</b>. They wrote or rewrote over two-thirds by hand. At each chosen moment, they recorded a judgment and the visible evidence supporting it.</li>
 <li>A second annotator who had never seen the clip watched only up to that moment. We kept <b>1,003 of 1,550 candidate moments</b> where exactly one answer fit.</li>
-</ol></div>
-<figure><div class="pair"><img loading="lazy" src="assets/spice-before.jpg" alt="A spoonful of orange spice held outside the frying pan."><img loading="lazy" src="assets/spice-after.jpg" alt="Orange spice visible inside the frying pan."></div>
-<figcaption>Is there orange spice in the frying pan now?</figcaption>
-<dl><dt>3.7 s · Spice still on the spoon</dt><dd>No</dd><dt>4.5 s · Spice visible in the pan</dt><dd>Yes</dd></dl></figure>
-</article>
+</ol>
 <details><summary>How often did independent annotators agree?</summary>
 <p>On a separate check of 145 moments from 42 interactions, two annotators saw only the video up to each moment and had no access to the reference answers. They agreed on <b>141 of 145 judgments (97.2%)</b> and <b>139 of 145 supporting conditions (95.9%)</b>. These percentages measure agreement between annotators on this subset.</p></details>
 <p class="note">See <a href="assets/paper.pdf">Sections 3.2 and 3.3 and Appendices B and E</a> for the review process, examples and prompts.</p>
 </section>
-<section id="demo"><h2>Watch the benchmark in action</h2>
+<section id="demo"><h2>A walkthrough of the benchmark</h2>
 <video controls playsinline preload="none" poster="assets/poster.jpg" src="assets/demo.mp4" aria-label="Five-minute walkthrough of static and situated examples"></video>
 <p>Follow the examples from part selection to judgments about when an action becomes possible and when it succeeds. <a href="assets/demo.mp4" download>Download video ↓</a></p>
 </section>
-<section id="results">
-<h2>How well do models follow a change?</h2>
-<p class="lead">Across 15 models, the best accuracy on individual judgments was <b>69.5%</b>. When the correct answer changed between adjacent moments, the best model got both right on <b>43.5%</b> of those pairs.</p>
-<label for="metric">Rank models by </label><select id="metric"><option value="3">Changing pairs</option><option value="4">Stable pairs</option><option value="2">Individual judgments</option><option value="5">Supporting conditions</option><option value="1">Functional-part selection</option></select>
-<p id="metric-note"></p>
-<div id="chart"></div>
-<p class="note">Source · <a href="assets/paper.pdf">Main results table in the paper</a>. Each bar uses a 0–100% scale. The condition setting is evaluated separately from the judgment setting.</p>
-</section>
-<section id="citation"><div class="heading"><h2>Citation</h2><button id="copy">Copy BibTeX</button></div>
+<section id="citation"><div class="row"><h2>Citation</h2><button class="pill" id="copy">Copy BibTeX</button></div>
 <pre id="bib"></pre>
 <p>We plan to release the benchmark soon. The original images and videos remain subject to the access and redistribution terms of Ego4D and PACO.</p>
 </section>
+</article>
+</div>
 </main>
-<footer>EgoAffordance <a href="#top">Back to top ↑</a></footer>
+<footer><a href="https://jiali-home.github.io/">Jia Li’s homepage</a> · <a href="#top">Back to top ↑</a></footer>
 </body></html>

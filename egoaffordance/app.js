@@ -141,25 +141,79 @@ const reasons=[
  'The strainer can catch the noodles. Pouring is possible, but the water has yet to drain.',
  'The water has drained through the strainer, leaving the noodles behind.'
 ];
-let timer;
-function select(i){
-  frames.forEach((frame,j)=>frame.setAttribute('aria-pressed',i===j));
-  $('possible').textContent=i===3?'—':i===2?'Yes':'No';
-  $('outcome').textContent=i===3?'Yes':'No';
-  $('why').textContent=reasons[i];
+const descriptions = ['Pot of noodles on the stove', 'Pot at the sink with no strainer underneath', 'Pot held above the strainer', 'Water drained through the strainer']
+// These are cropped teaching views, distinct from the scored cutoffs below.
+const pot = $('pot')
+const times = [2, 5, 6, 11]
+function closeDetail() {
+  $('closer').hidden = true
+  frames.forEach(button => button.setAttribute('aria-pressed', 'false'))
 }
-function stop(){clearInterval(timer);timer=null;$('play').textContent='▶  Play sequence'}
-frames.forEach((frame,i)=>frame.onclick=()=>{stop();select(i)});
-$('play').onclick=()=>{
-  if(timer)return stop();
-  let i=0;select(i);$('play').textContent='Ⅱ  Pause';
-  timer=setInterval(()=>{select(++i);if(i===3)stop()},2600)
-};
+frames.forEach((button,i) => button.onclick = () => {
+  if (button.getAttribute('aria-pressed') === 'true') return closeDetail()
+  pot.pause()
+  pot.currentTime = times[i]
+  frames.forEach((item,j) => item.setAttribute('aria-pressed', i === j))
+  $('moment').src = 'assets/frame-00' + (i+2) + '.jpg'
+  $('moment').alt = descriptions[i]
+  $('stage').textContent = times[i] + ' s · ' + button.dataset.name
+  $('possible').textContent = ['No','No','Yes','Done'][i]
+  $('outcome').textContent = i === 3 ? 'Yes' : 'No'
+  $('closer').hidden = false
+  $('why').textContent = reasons[i]
+})
+pot.addEventListener('play', closeDetail)
+pot.addEventListener('seeking', () => {
+  const i = frames.findIndex(button => button.getAttribute('aria-pressed') === 'true')
+  if (i >= 0 && Math.abs(pot.currentTime - times[i]) > 0.05) closeDetail()
+})
+const goals=[...document.querySelectorAll('.choices button')]
+const parts=['The <strong>interior</strong> (green) holds the tea bag.', 'The <strong>handle</strong> (blue) gives your fingers a loop to grip.', 'The <strong>body</strong> (red) gives your hand a broad surface to grasp.']
+goals.forEach((button,i)=>button.onclick=()=>{
+  goals.forEach((item,j)=>item.setAttribute('aria-pressed',i===j))
+  $('part').innerHTML=parts[i]
+})
 const notes=['','Exact-set accuracy on 3,051 questions with images. The model must select every correct part and no extra parts.','Accuracy across 1,003 moments. Each question asks whether an action is possible or an outcome has occurred.','Both judgments must be correct on each of 301 pairs where the reference answer changes.','Both judgments must be correct on each of 354 pairs where the reference answer stays the same.','Accuracy across 1,003 moments when the model must choose the option with the correct judgment and supporting condition.'];
 function render(){
  const k=Number($('metric').value);
  $('metric-note').textContent=notes[k];
  $('chart').innerHTML=[...scores].sort((a,b)=>b[k]-a[k]).map(row=>
-  `<div class="row"><span>${row[0]}</span><div class="pool"><div style="width:${row[k]}%"></div></div><b>${row[k].toFixed(1)}%</b></div>`).join('');
+  `<div class="score"><span>${row[0]}</span><div class="pool"><div style="width:${row[k]}%"></div></div><b>${row[k].toFixed(1)}%</b></div>`).join('');
 }
 $('metric').onchange=render;render();
+const links = [...document.querySelectorAll('.toc a')]
+function trackSection() {
+  const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+  const active = atEnd ? links.at(-1) : links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= 100).pop() || links[0]
+  for (const link of links) {
+    if (link === active) link.setAttribute('aria-current', 'location')
+    else link.removeAttribute('aria-current')
+  }
+}
+window.addEventListener('scroll', trackSection, {passive:true})
+window.addEventListener('resize', trackSection)
+trackSection()
+
+
+const options = [...document.querySelectorAll('#decision button')]
+const counts = [3, 0, 7, 5]
+const feedback = [
+  'Exactly. The transfer is complete. Only 3 of 15 models chose this answer.',
+  'The noodles are visible in the strainer. That gives us enough evidence to answer. No model chose this option.',
+  'The “No” fits, but the reason belongs to an earlier moment. Seven models chose this option.',
+  'That was true at 6.5 seconds. By 11 seconds the noodles are already in the strainer. Five models chose this option.'
+]
+options.forEach((button, i) => {
+  button.onclick = () => {
+    options.forEach((item, j) => {
+      item.setAttribute('aria-pressed', i === j)
+      item.dataset.reference = String(j === 0)
+      if (!item.querySelector('small')) {
+        const label = document.createElement('small')
+        label.textContent = (j === 0 ? 'Reference answer · ' : '') + counts[j] + ' of 15 models'
+        item.append(label)
+      }
+    })
+    $('feedback').textContent = feedback[i]
+  }
+})
