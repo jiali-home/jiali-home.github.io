@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EgoAffordance · Evaluating Situated Affordances in Egocentric Video</title>
+<meta name="description" content="Can a model tell when an action becomes possible and when it succeeds? Explore a first-person video benchmark with 1,003 moments and 3,051 functional-part questions.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<header><nav><a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11V3h8m12 0h8v8M2 21v8h8m12 0h8v-8" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="16" cy="16" rx="10" ry="6" fill="#0b7669"/><circle cx="16" cy="16" r="3" fill="white"/></svg>EgoAffordance</a><div><a href="#benchmark">Benchmark</a><a href="#collection">Annotations</a><a href="#results">Results</a><a href="#citation">Citation</a></div></nav></header>
+<main>
+<div class="hero">
+<h1>Evaluating <em>Situated Affordances</em><br> in Egocentric Video</h1>
+<div id="authors"></div>
+<div class="schools"><span>¹ University of Texas at Dallas</span><span>² University of Washington</span><span>³ University of Wisconsin–Madison</span></div>
+<div class="links"><a class="primary" href="assets/paper.pdf">Read paper <span>↗</span></a><a href="#demo">▶ &nbsp; Video demo</a><a href="#citation">BibTeX</a></div>
+<a class="release" href="#collection"><strong>Benchmark coming soon</strong> <span>See how we built it ↓</span></a>
+</div>
+<section class="story" aria-label="Interactive example">
+<div class="heading"><h2>Drain the water, keep the noodles.</h2><button id="play">▶ &nbsp; Play sequence</button></div>
+<div class="frames" role="group" aria-label="Select a moment">
+<button aria-pressed="false"><img src="assets/frame-002.jpg" alt="Pot of noodles on a stove"><span>01</span> At the stove</button>
+<button aria-pressed="false"><img src="assets/frame-003.jpg" alt="Pot at the sink without a strainer underneath"><span>02</span> At the sink</button>
+<button aria-pressed="true"><img src="assets/frame-004.jpg" alt="Pot held above a strainer"><span>03</span> Over the strainer</button>
+<button aria-pressed="false"><img src="assets/frame-005.jpg" alt="Water draining away from the noodles"><span>04</span> Water drained</button>
+</div>
+<div class="answers" aria-live="polite"><div>Which part do I hold?<strong>The handles</strong></div><div>Can I pour now?<strong id="possible">Yes</strong></div><div>Has the water drained?<strong id="outcome">No</strong></div></div>
+<p id="why">The strainer can catch the noodles. Pouring is possible, but the water has yet to drain.</p>
+</section>
+<section id="benchmark">
+<h2>What changes as the scene unfolds?</h2>
+<p class="lead">The pot’s handles stay the same throughout the task. Whether it’s time to pour depends on what’s underneath the pot. We test these two kinds of understanding separately.</p>
+<div class="tracks"><div><h3>Functional parts</h3><p>Given a goal and a single image, which part of an object serves that goal? Models select all relevant regions or locate the part directly in the image.</p><b>3,051 questions across 1,305 images</b></div>
+<div><h3>Situated judgments</h3><p>At several points in a first-person video, we ask the same question about an action or its outcome. Models see only the video up to that moment.</p><b>1,003 moments across 300 interactions</b></div></div>
+</section>
+<section id="collection">
+<h2>How we collected and annotated the data</h2>
+<p class="lead">We started with existing first-person recordings from Ego4D. For images, we asked which part of an object serves each goal. For videos, we asked what a viewer could tell at a particular moment.</p>
+<article class="method">
+<div><h3>From part masks to everyday goals</h3>
+<ol>
+<li>We started with <b>2,000 PACO–Ego4D frames</b>. Claude Sonnet 5.5 suggested which annotated regions to combine into a single usable part.</li>
+<li>Three annotators checked the proposed merges against the images and reviewed each other’s work. <b>1,718 images</b> passed inspection.</li>
+<li>Annotators reviewed model-drafted goals and matched them to visible parts. Each object needed at least two goals requiring different, non-overlapping parts. Final review yielded <b>3,051 questions on 1,305 images</b>.</li>
+</ol></div>
+<figure><img loading="lazy" src="assets/cup.jpg" alt="An Ego4D frame next to the same frame with the cup’s handle, interior, rim and body marked separately.">
+<figcaption>Which part of the cup serves each goal?</figcaption>
+<dl><dt>Put a tea bag inside</dt><dd>Interior</dd><dt>Lift it by the loop</dt><dd>Handle</dd><dt>Wrap your fingers around it</dt><dd>Body</dd></dl></figure>
+</article>
+<article class="method">
+<div><h3>From video clips to verified moments</h3>
+<ol>
+<li>We used Ego4D’s hand–object annotations to find actions such as opening or pouring. We selected <b>204 clips</b> where the object and its change in state were visible.</li>
+<li>Four annotators watched the clips and created <b>300 interaction questions</b>. They wrote or rewrote over two-thirds by hand. At each chosen moment, they recorded a judgment and the visible evidence supporting it.</li>
+<li>A second annotator who had never seen the clip watched only up to that moment. We kept <b>1,003 of 1,550 candidate moments</b> where exactly one answer fit.</li>
+</ol></div>
+<figure><div class="pair"><img loading="lazy" src="assets/spice-before.jpg" alt="A spoonful of orange spice held outside the frying pan."><img loading="lazy" src="assets/spice-after.jpg" alt="Orange spice visible inside the frying pan."></div>
+<figcaption>Is there orange spice in the frying pan now?</figcaption>
+<dl><dt>3.7 s · Spice still on the spoon</dt><dd>No</dd><dt>4.5 s · Spice visible in the pan</dt><dd>Yes</dd></dl></figure>
+</article>
+<details><summary>How often did independent annotators agree?</summary>
+<p>On a separate check of 145 moments from 42 interactions, two annotators saw only the video up to each moment and had no access to the reference answers. They agreed on <b>141 of 145 judgments (97.2%)</b> and <b>139 of 145 supporting conditions (95.9%)</b>. These percentages measure agreement between annotators on this subset.</p></details>
+<p class="note">See <a href="assets/paper.pdf">Sections 3.2 and 3.3 and Appendices B and E</a> for the review process, examples and prompts.</p>
+</section>
+<section id="demo"><h2>Watch the benchmark in action</h2>
+<video controls playsinline preload="none" poster="assets/poster.jpg" src="assets/demo.mp4" aria-label="Five-minute walkthrough of static and situated examples"></video>
+<p>Follow the examples from part selection to judgments about when an action becomes possible and when it succeeds. <a href="assets/demo.mp4" download>Download video ↓</a></p>
+</section>
+<section id="results">
+<h2>How well do models follow a change?</h2>
+<p class="lead">Across 15 models, the best accuracy on individual judgments was <b>69.5%</b>. When the correct answer changed between adjacent moments, the best model got both right on <b>43.5%</b> of those pairs.</p>
+<label for="metric">Rank models by </label><select id="metric"><option value="3">Changing pairs</option><option value="4">Stable pairs</option><option value="2">Individual judgments</option><option value="5">Supporting conditions</option><option value="1">Functional-part selection</option></select>
+<p id="metric-note"></p>
+<div id="chart"></div>
+<p class="note">Source · <a href="assets/paper.pdf">Main results table in the paper</a>. Each bar uses a 0–100% scale. The condition setting is evaluated separately from the judgment setting.</p>
+</section>
+<section id="citation"><div class="heading"><h2>Citation</h2><button id="copy">Copy BibTeX</button></div>
+<pre id="bib"></pre>
+<p>We plan to release the benchmark soon. The original images and videos remain subject to the access and redistribution terms of Ego4D and PACO.</p>
+</section>
+</main>
+<footer>EgoAffordance <a href="#top">Back to top ↑</a></footer>
+</body></html>
